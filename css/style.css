@@ -163,7 +163,7 @@ footer p a {
 }
 
 .dash-card .dash-card-head {
-    padding: 15px;
+    padding: 20px;
     border-bottom: solid 1px #f1f1f1;
 }
 
@@ -175,7 +175,7 @@ footer p a {
 }
 
 .dash-card .dash-card-body {
-    padding: 20px;
+    padding: 10px;
     height: 350px;
     overflow: auto;
 }
@@ -193,7 +193,7 @@ footer p a {
 .dash-card .dash-card-body .overdue-card {
     border-bottom: solid 1px #f1f1f1;
     margin: 0;
-    padding: 20px;
+    padding: 10px;
 }
 
 .dash-card .dash-card-body .overdue-card .overdue-body {
@@ -208,7 +208,7 @@ footer p a {
 }
 
 .dash-card .dash-card-body .overdue-card .overdue-body .overdue-box h4 {
-    font-size: 19px;
+    font-size: 16px;
     margin: 0;
     color: #3F51B5;
 }
@@ -217,7 +217,7 @@ footer p a {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    margin: 19px 0 0;
+    margin: 10px 0 0;
 }
 
 .dash-card .dash-card-body .overdue-card .overdue-body .overdue-details .overdue-details-box {}
@@ -225,11 +225,11 @@ footer p a {
 .dash-card .dash-card-body .overdue-card .overdue-body .overdue-details .overdue-details-box label {
     display: block;
     margin: 0;
-    font-size: 16px;
+    font-size: 14px;
 }
 
 .dash-card .dash-card-body .overdue-card .overdue-body .overdue-details .overdue-details-box h4 {
-    font-size: 16px;
+    font-size: 14px;
     margin: 0;
     color: #3F51B5;
 }
