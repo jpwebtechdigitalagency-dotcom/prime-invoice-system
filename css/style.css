@@ -412,7 +412,7 @@ form#companySettingsForm {
     font-size: inherit;
 }
 
-
+/* 
 .sidebar {
     position: fixed;
     left: 0;
@@ -436,7 +436,7 @@ html, body {
     padding: 0;
     overflow-x: hidden;
 }
-
+ 
 .main-body {
     margin-left: 300px;
     width: calc(100% - 300px);
@@ -446,4 +446,4 @@ html, body {
 .main-body.expanded {
     margin-left: 0;
     width: 100%;
-}
+} */
