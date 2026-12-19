@@ -404,10 +404,46 @@ form#companySettingsForm {
 }
 
 .inv-card .card-body table td span {
-        background: inherit;
-        display: block;
-        padding: inherit;
-        margin: inherit;
-        border-radius: inherit;
-        font-size: inherit;
+    background: inherit;
+    display: block;
+    padding: inherit;
+    margin: inherit;
+    border-radius: inherit;
+    font-size: inherit;
+}
+
+
+.sidebar {
+    position: fixed;
+    left: 0;
+    top: 0;
+    height: 100%;
+    background: #000;
+    width: 300px;
+    transition: left 0.3s ease;
+}
+
+.sidebar.hidden {
+    left: -300px;
+}
+
+.main-body.expanded {
+    margin-left: 0;
+}
+
+html, body {
+    margin: 0;
+    padding: 0;
+    overflow-x: hidden;
+}
+
+.main-body {
+    margin-left: 300px;
+    width: calc(100% - 300px);
+    transition: all 0.3s ease;
+}
+
+.main-body.expanded {
+    margin-left: 0;
+    width: 100%;
 }
