@@ -52,45 +52,58 @@
 <div class="main-body">
     <div class="container">
         <div class="row">
+            <div class="col-xl-12 col-lg-12">
+                <p id="invoiceMessage"></p>
+            </div>
+        </div>
+        <div class="row">
             <div class="col-md-12">
-
                 <!-- Customer Details -->
-
-                <div class="card mb-4">
+                <div class="card mb-4 inv-card">
                     <div class="card-header">
                         <h5 class="mb-0">Customer Details</h5>
                     </div>
-
                     <div class="card-body">
                         <div class="row">
                             <div class="col-md-6 mb-3">
-
                                 <label for="customerSelect" class="form-label">
                                     Select Customer
                                 </label>
-
                                 <select class="form-select" id="customerSelect">
                                     <option value="">Select Customer</option>
                                 </select>
-
                             </div>
                         </div>
-
-                        <div id="customerDetails" style="display: none;">
-
-                            <p><strong>Name:</strong> <span id="selectedCustomerName"></span></p>
-                            <p><strong>Email:</strong> <span id="selectedCustomerEmail"></span></p>
-                            <p><strong>Phone:</strong> <span id="selectedCustomerPhone"></span></p>
-                            <p><strong>Address:</strong> <span id="selectedCustomerAddress"></span></p>
-
-                        </div>
+                        <div class="row"  id="customerDetails" style="display: none;">
+                            <div class="col-md-6 col-xl-6 col-lg-6">
+                                <div class="form-group">
+                                    <label for="">Name</label>
+                                    <span id="selectedCustomerName"></span>
+                                </div>
+                            </div>
+                            <div class="col-md-6 col-xl-6 col-lg-6">
+                                <div class="form-group">
+                                    <label for="">Email</label>
+                                    <span id="selectedCustomerEmail"></span>
+                                </div>
+                            </div>
+                            <div class="col-md-6 col-xl-6 col-lg-6">
+                                <div class="form-group">
+                                    <label for="">Phone</label>
+                                    <span id="selectedCustomerPhone"></span>
+                                </div>
+                            </div>
+                            <div class="col-md-6 col-xl-6 col-lg-6">
+                                <div class="form-group">
+                                    <label for="">Address</label>
+                                    <span id="selectedCustomerAddress"></span>
+                                </div>
+                            </div>
+                        </div>                        
                     </div>
                 </div>
-
-
                 <!-- Invoice Information -->
-
-                <div class="card mb-4">
+                <div class="card mb-4 inv-card">
                     <div class="card-header">
                         <h5 class="mb-0">Invoice Information</h5>
                     </div>
@@ -126,11 +139,8 @@
                         </div>
                     </div>
                 </div>
-
-
                 <!-- Invoice Items -->
-
-                <div class="card mb-4">
+                <div class="card mb-4 inv-card">
                     <div class="card-header d-flex justify-content-between align-items-center">
 
                         <h5 class="mb-0">Invoice Items</h5>
@@ -166,11 +176,8 @@
                         </div>
                     </div>
                 </div>
-
-
                 <!-- Invoice Summary -->
-
-                <div class="card mb-4">
+                <div class="card mb-4 inv-card">
                     <div class="card-header">
                         <h5 class="mb-0">Invoice Summary</h5>
                     </div>
@@ -214,22 +221,11 @@
                         </div>
                     </div>
                 </div>
-
-
-                <!-- Save Invoice -->
-
-                <div class="card mb-4">
-                    <div class="card-body">
-
-                        <p id="invoiceMessage"></p>
-
-                        <button type="button" class="btn btn-success" id="saveInvoiceBtn">
-                            Save Invoice
-                        </button>
-
-                    </div>
-                </div>
-
+            </div>
+        </div>
+        <div class="row mb-5">
+            <div class="col-xl-12 col-md-12 col-lg-12">                
+                <button type="button" class="btn btn-success" id="saveInvoiceBtn">Save Invoice</button>
             </div>
         </div>
     </div>

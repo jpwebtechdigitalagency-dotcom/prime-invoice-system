@@ -16,445 +16,277 @@
 </head>
 
 <body>
-
     <!-- Header -->
-
     <header class="bg-dark text-white p-3">
-
         <div class="container">
-
             <div class="row">
-
                 <div class="col-md-12 col-xl-12">
-
                     <div class="main-header">
-
                         <div class="logo">
                             <h1>Prime Invoice System</h1>
                         </div>
-
                         <div class="main-menu">
-
                             <ul>
                                 <li><a href="index.html">Home</a></li>
                                 <li><a href="customers.html">Customers</a></li>
                                 <li><a href="invoices.html">Invoices</a></li>
                                 <li><a href="company-settings.html">Company Settings</a></li>
                             </ul>
-
                         </div>
 
                         <div class="logout-btn">
-
                             <button id="logoutBtn" class="btn btn-danger">
                                 Logout
                             </button>
-
                         </div>
-
                     </div>
-
                 </div>
-
             </div>
-
         </div>
-
     </header>
-
-
     <!-- Page Header -->
-
     <div class="container">
-
         <div class="row">
-
             <div class="col-md-12">
-
                 <div class="page-header">
-
                     <div class="page-title">
                         <h2>View Invoice</h2>
                     </div>
-
                     <div class="back-btn">
-
                         <button class="btn btn-secondary" id="backBtn">
                             Back to Invoices
                         </button>
-
                     </div>
-
                 </div>
-
             </div>
-
         </div>
-
     </div>
-
-
     <!-- Main Body -->
 
     <div class="main-body">
-
         <div class="container">
-
-
-            <!-- Invoice Details -->
-
-            <div class="card mb-4">
-
-                <div class="card-header">
-                    <h5 class="mb-0">Invoice Information</h5>
-                </div>
-
-                <div class="card-body">
-
-                    <div class="row">
-
-                        <div class="col-md-6 mb-3">
-
-                            <strong>Invoice Number:</strong>
-                            <span id="invoiceNumber">Loading...</span>
-
+            <div class="row">                
+                <div class="col-xl-12 col-lg-12 col-md-12">
+                    <!-- Invoice Details -->
+                    <div class="card mb-4 inv-card">
+                        <div class="card-header">
+                            <h5 class="mb-0">Invoice Information</h5>
                         </div>
-
-                        <div class="col-md-6 mb-3">
-
-                            <strong>Invoice Date:</strong>
-                            <span id="invoiceDate">Loading...</span>
-
+                        <div class="card-body">
+                            <div class="row">
+                                <div class="col-md-6 mb-3">
+                                    <strong>Invoice Number:</strong>
+                                    <span id="invoiceNumber">Loading...</span>
+                                </div>
+                                <div class="col-md-6 mb-3">
+                                    <strong>Invoice Date:</strong>
+                                    <span id="invoiceDate">Loading...</span>
+                                </div>
+                                <div class="col-md-6 mb-3">
+                                    <strong>Customer Name:</strong>
+                                    <span id="customerName">Loading...</span>
+                                </div>
+                                <div class="col-md-6 mb-3">
+                                    <strong>Email:</strong>
+                                    <span id="customerEmail">Loading...</span>
+                                </div>
+                                <div class="col-md-6 mb-3">
+                                    <strong>Phone:</strong>
+                                    <span id="customerPhone">Loading...</span>
+                                </div>
+                                <div class="col-md-6 mb-3">
+                                    <strong>Address:</strong>
+                                    <span id="customerAddress">Loading...</span>
+                                </div>
+                            </div>
                         </div>
-
-                        <div class="col-md-6 mb-3">
-
-                            <strong>Customer Name:</strong>
-                            <span id="customerName">Loading...</span>
-
-                        </div>
-
-                        <div class="col-md-6 mb-3">
-
-                            <strong>Email:</strong>
-                            <span id="customerEmail">Loading...</span>
-
-                        </div>
-
-                        <div class="col-md-6 mb-3">
-
-                            <strong>Phone:</strong>
-                            <span id="customerPhone">Loading...</span>
-
-                        </div>
-
-                        <div class="col-md-6 mb-3">
-
-                            <strong>Address:</strong>
-                            <span id="customerAddress">Loading...</span>
-
-                        </div>
-
                     </div>
-
-                </div>
-
-            </div>
-
-
-            <!-- Invoice Items -->
-
-            <div class="card mb-4">
-
-                <div class="card-header">
-                    <h5 class="mb-0">Invoice Items</h5>
-                </div>
-
-                <div class="card-body">
-
-                    <div class="table-responsive">
-
-                        <table class="table table-bordered table-striped">
-
-                            <thead>
-
-                                <tr>
-                                    <th>Sr. No.</th>
-                                    <th>Date</th>
-                                    <th>Description</th>
-                                    <th>Quantity</th>
-                                    <th>Rate</th>
-                                    <th>Amount</th>
-                                </tr>
-
-                            </thead>
-
-                            <tbody id="invoiceItems">
-
-                                <tr>
-                                    <td colspan="6" class="text-center">
-                                        Loading Invoice Items...
-                                    </td>
-                                </tr>
-
-                            </tbody>
-
-                        </table>
-
+                    <!-- Invoice Items -->
+                    <div class="card mb-4 inv-card">
+                        <div class="card-header">
+                            <h5 class="mb-0">Invoice Items</h5>
+                        </div>
+                        <div class="card-body">
+                            <div class="table-responsive">
+                                <table class="table table-bordered table-striped">
+                                    <thead>
+                                        <tr>
+                                            <th>Sr. No.</th>
+                                            <th>Date</th>
+                                            <th>Description</th>
+                                            <th>Quantity</th>
+                                            <th>Rate</th>
+                                            <th>Amount</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="invoiceItems">
+                                        <tr>
+                                            <td colspan="6" class="text-center">
+                                                Loading Invoice Items...
+                                            </td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
                     </div>
-
-                </div>
-
-            </div>
-
-
-            <!-- Invoice Summary -->
-
-            <div class="card mb-4">
-
-                <div class="card-header">
-                    <h5 class="mb-0">Invoice Summary</h5>
-                </div>
-
-                <div class="card-body">
-
-                    <div class="row">
-
-                        <div class="col-md-6">
-
-                            <strong>Subtotal:</strong>
-                            <span id="subtotal">₹0.00</span>
-
+                    <!-- Invoice Summary -->
+                    <div class="card mb-4 inv-card">
+                        <div class="card-header">
+                            <h5 class="mb-0">Invoice Summary</h5>
                         </div>
+                        <div class="card-body">
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <strong>Subtotal:</strong>
+                                    <span id="subtotal">₹0.00</span>
+                                </div>
 
-                        <div class="col-md-6">
+                                <div class="col-md-6">
+                                    <strong>Tax Amount:</strong>
+                                    <span id="taxAmount">₹0.00</span>
+                                </div>
 
-                            <strong>Tax Amount:</strong>
-                            <span id="taxAmount">₹0.00</span>
+                                <div class="col-md-6 mt-3">
+                                    <strong>Grand Total:</strong>
+                                    <span id="grandTotal">₹0.00</span>
+                                </div>
 
+                                <div class="col-md-6 mt-3">
+                                    <strong>Advance Paid:</strong>
+                                    <span id="advancePaid">₹0.00</span>
+                                </div>
+
+                                <div class="col-md-6 mt-3">
+                                    <strong>Balance Due:</strong>
+                                    <span id="balanceDue">₹0.00</span>
+                                </div>
+
+                                <div class="col-md-6 mt-3">
+                                    <strong>Status:</strong>
+                                    <span id="invoiceStatus">Loading...</span>
+                                </div>
+                            </div>
                         </div>
-
-                        <div class="col-md-6 mt-3">
-
-                            <strong>Grand Total:</strong>
-                            <span id="grandTotal">₹0.00</span>
-
-                        </div>
-
-                        <div class="col-md-6 mt-3">
-
-                            <strong>Advance Paid:</strong>
-                            <span id="advancePaid">₹0.00</span>
-
-                        </div>
-
-                        <div class="col-md-6 mt-3">
-
-                            <strong>Balance Due:</strong>
-                            <span id="balanceDue">₹0.00</span>
-
-                        </div>
-
-                        <div class="col-md-6 mt-3">
-
-                            <strong>Status:</strong>
-                            <span id="invoiceStatus">Loading...</span>
-
-                        </div>
-
                     </div>
-
-                </div>
-
-            </div>
-
-
-            <!-- Add Payment -->
-
-            <div class="card mb-4" id="addPaymentCard">
-
-                <div class="card-header">
-
-                    <h5 class="mb-0">Add Payment</h5>
-
-                </div>
-
-                <div class="card-body">
-
-                    <form id="paymentForm">
-
-                        <div class="row">
-
-                            <!-- Payment Amount -->
-
-                            <div class="col-md-4 mb-3">
-
-                                <label for="paymentAmount" class="form-label">
-                                    Payment Amount
-                                </label>
-
-                                <input
-                                    type="number"
-                                    id="paymentAmount"
-                                    class="form-control"
-                                    min="0.01"
-                                    step="0.01"
-                                    placeholder="Enter Amount"
-                                    required
-                                >
-
-                            </div>
-
-
-                            <!-- Payment Date -->
-
-                            <div class="col-md-4 mb-3">
-
-                                <label for="paymentDate" class="form-label">
-                                    Payment Date
-                                </label>
-
-                                <input
-                                    type="date"
-                                    id="paymentDate"
-                                    class="form-control"
-                                    required
-                                >
-
-                            </div>
-
-
-                            <!-- Payment Method -->
-
-                            <div class="col-md-4 mb-3">
-
-                                <label for="paymentMethod" class="form-label">
-                                    Payment Method
-                                </label>
-
-                                <select
-                                    id="paymentMethod"
-                                    class="form-select"
-                                    required
-                                >
-
-                                    <option value="">
-                                        Select Payment Method
-                                    </option>
-
-                                    <option value="Cash">
-                                        Cash
-                                    </option>
-
-                                    <option value="UPI">
-                                        UPI
-                                    </option>
-
-                                    <option value="Bank Transfer">
-                                        Bank Transfer
-                                    </option>
-
-                                    <option value="Cheque">
-                                        Cheque
-                                    </option>
-
-                                </select>
-
-                            </div>
-
-
-                            <!-- Payment Notes -->
-
-                            <div class="col-md-12 mb-3">
-
-                                <label for="paymentNotes" class="form-label">
-                                    Payment Notes
-                                </label>
-
-                                <textarea
-                                    id="paymentNotes"
-                                    class="form-control"
-                                    rows="3"
-                                    placeholder="Optional Notes"
-                                ></textarea>
-
-                            </div>
-
-
-                            <!-- Add Payment Button -->
-
-                            <div class="col-md-12">
-
-                                <button
-                                    type="submit"
-                                    class="btn btn-primary"
-                                    id="addPaymentBtn"
-                                >
-                                    Add Payment
-                                </button>
-
-                            </div>
-
+                    <!-- Add Payment -->
+                    <div class="card mb-4 inv-card" id="addPaymentCard">
+                        <div class="card-header">
+                            <h5 class="mb-0">Add Payment</h5>
                         </div>
-
-                    </form>
-
-                </div>
-
-            </div>
-
-
-            <!-- Payment History -->
-
-            <div class="card mb-4">
-
-                <div class="card-header">
-                    <h5 class="mb-0">Payment History</h5>
-                </div>
-
-                <div class="card-body">
-
-                    <div class="table-responsive">
-
-                        <table class="table table-bordered table-striped">
-
-                            <thead>
-
-                                <tr>
-                                    <th>Sr. No.</th>
-                                    <th>Payment Date</th>
-                                    <th>Payment Method</th>
-                                    <th>Amount</th>
-                                    <th>Notes</th>
-                                </tr>
-
-                            </thead>
-
-                            <tbody id="paymentHistory">
-
-                                <tr>
-                                    <td colspan="5" class="text-center">
-                                        Loading Payment History...
-                                    </td>
-                                </tr>
-
-                            </tbody>
-
-                        </table>
-
+                        <div class="card-body">
+                            <form id="paymentForm">
+                                <div class="row">
+                                    <!-- Payment Amount -->
+                                    <div class="col-md-4 mb-3">
+                                        <label for="paymentAmount" class="form-label">
+                                            Payment Amount
+                                        </label>
+                                        <input
+                                            type="number"
+                                            id="paymentAmount"
+                                            class="form-control"
+                                            min="0.01"
+                                            step="0.01"
+                                            placeholder="Enter Amount"
+                                            required
+                                        >
+                                    </div>
+                                    <!-- Payment Date -->
+                                    <div class="col-md-4 mb-3">
+                                        <label for="paymentDate" class="form-label">Payment Date</label>
+                                        <input
+                                            type="date"
+                                            id="paymentDate"
+                                            class="form-control"
+                                            required
+                                        >
+                                    </div>
+                                    <!-- Payment Method -->
+                                    <div class="col-md-4 mb-3">
+                                        <label for="paymentMethod" class="form-label">
+                                            Payment Method
+                                        </label>
+                                        <select
+                                            id="paymentMethod"
+                                            class="form-select"
+                                            required
+                                        >
+                                            <option value="">
+                                                Select Payment Method
+                                            </option>
+                                            <option value="Cash">
+                                                Cash
+                                            </option>
+                                            <option value="UPI">
+                                                UPI
+                                            </option>
+                                            <option value="Bank Transfer">
+                                                Bank Transfer
+                                            </option>
+                                            <option value="Cheque">
+                                                Cheque
+                                            </option>
+                                        </select>
+                                    </div>
+                                    <!-- Payment Notes -->
+                                    <div class="col-md-12 mb-3">
+                                        <label for="paymentNotes" class="form-label">
+                                            Payment Notes
+                                        </label>
+                                        <textarea
+                                            id="paymentNotes"
+                                            class="form-control"
+                                            rows="3"
+                                            placeholder="Optional Notes"
+                                        ></textarea>
+                                    </div>
+                                    <!-- Add Payment Button -->
+                                    <div class="col-md-12">
+                                        <button
+                                            type="submit"
+                                            class="btn btn-primary"
+                                            id="addPaymentBtn"
+                                        >
+                                            Add Payment
+                                        </button>
+                                    </div>
+                                </div>
+                            </form>
+                        </div>
                     </div>
-
-                </div>
-
-            </div>
-
-
-            <!-- Action Buttons -->
-
-            <div class="card mb-4">
-
-                <div class="card-body">
-
+                    <!-- Payment History -->
+                    <div class="card mb-4 inv-card">
+                        <div class="card-header">
+                            <h5 class="mb-0">Payment History</h5>
+                        </div>
+                        <div class="card-body">
+                            <div class="table-responsive">
+                                <table class="table table-bordered table-striped">
+                                    <thead>
+                                        <tr>
+                                            <th>Sr. No.</th>
+                                            <th>Payment Date</th>
+                                            <th>Payment Method</th>
+                                            <th>Amount</th>
+                                            <th>Notes</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="paymentHistory">
+                                        <tr>
+                                            <td colspan="5" class="text-center">
+                                                Loading Payment History...
+                                            </td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>   
+                </div>  
+            </div>       
+            <div class="row mb-5">
+                <div class="col-xl-12 col-lg-12 col-md-12">
                     <button
                         type="button"
                         class="btn btn-primary"
@@ -462,7 +294,6 @@
                     >
                         Download PDF
                     </button>
-
                     <button
                         type="button"
                         class="btn btn-success"
@@ -470,7 +301,6 @@
                     >
                         Share PDF
                     </button>
-
                     <button
                         type="button"
                         class="btn btn-secondary"
@@ -478,44 +308,26 @@
                     >
                         Back to Invoice List
                     </button>
-
                     <p id="invoiceMessage" class="mt-3"></p>
-
                 </div>
-
             </div>
-
         </div>
-
-    </div>
-
-
+    </div>    
     <!-- Footer -->
-
     <footer class="text-center">
-
         <p>
-
             © 2026 Prime Invoice System. All Rights Reserved.
-
             <br>
-
             Developed by
-
             <a
                 href="https://jayeshpatelwebexpert.github.io/jayesh_web_expert/"
                 target="_blank"
             >
                 Jayeshchandra Patel
             </a>
-
         </p>
-
     </footer>
-
-
     <!-- Supabase -->
-
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
 

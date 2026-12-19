@@ -130,7 +130,7 @@ async function showCustomerDetails() {
     document.getElementById("selectedCustomerAddress").textContent = data.address || "N/A";
 
 
-    customerDetails.style.display = "block";
+    customerDetails.style.display = "flex";
 
 }
 

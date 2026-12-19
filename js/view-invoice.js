@@ -28,6 +28,20 @@ function formatAmount(amount) {
 
 
 // ==========================================
+// FORMAT AMOUNT WITHOUT RS.
+// ==========================================
+
+function formatAmountWithoutRs(amount) {
+
+    return Number(amount || 0).toLocaleString("en-IN", {
+        minimumFractionDigits: 2,
+        maximumFractionDigits: 2
+    });
+
+}
+
+
+// ==========================================
 // GET ORIGINAL ADVANCE PAYMENT
 // ==========================================
 
@@ -225,9 +239,7 @@ function updatePaymentFormVisibility() {
         paymentCard.style.display = "block";
 
         if (paymentAmount) {
-
             paymentAmount.max = balanceDue.toFixed(2);
-
         }
 
     }
@@ -281,17 +293,11 @@ async function getInvoiceDetails() {
 
         currentInvoice = invoice;
 
-
-        // Invoice Information
-
         document.getElementById("invoiceNumber").textContent =
             invoice.invoice_number || "N/A";
 
         document.getElementById("invoiceDate").textContent =
             invoice.invoice_date || "N/A";
-
-
-        // Customer Information
 
         const customer = invoice.customers || {};
 
@@ -307,24 +313,17 @@ async function getInvoiceDetails() {
         document.getElementById("customerAddress").textContent =
             customer.address || "N/A";
 
-
-        // Get Other Details
-
         await getInvoiceItems(invoice.id);
 
         await getPaymentHistory(invoice.id);
 
         currentCompany = await getCompanyDetails();
 
-
-        // Invoice Summary
-
         const totalAmount = Number(invoice.total_amount) || 0;
 
         const advancePaid = getOriginalAdvancePaid();
 
         const balanceDue = Number(invoice.balance_due) || 0;
-
 
         document.getElementById("subtotal").textContent =
             formatAmount(invoice.subtotal);
@@ -340,9 +339,6 @@ async function getInvoiceDetails() {
 
         document.getElementById("balanceDue").textContent =
             formatAmount(balanceDue);
-
-
-        // Invoice Status
 
         let status = "";
 
@@ -361,9 +357,6 @@ async function getInvoiceDetails() {
         }
 
         document.getElementById("invoiceStatus").textContent = status;
-
-
-        // Payment Form Visibility
 
         updatePaymentFormVisibility();
 
@@ -563,9 +556,6 @@ async function addInvoicePayment(event) {
 
     }
 
-
-    // Get Form Elements
-
     const paymentForm = document.getElementById("paymentForm");
 
     const amountInput = document.getElementById("paymentAmount");
@@ -578,16 +568,12 @@ async function addInvoicePayment(event) {
 
     const submitButton = document.getElementById("addPaymentBtn");
 
-
     if (!paymentForm || !amountInput || !dateInput ||
         !methodInput || !notesInput || !submitButton) {
 
         return;
 
     }
-
-
-    // Get Values
 
     const amountValue = amountInput.value.trim();
 
@@ -596,9 +582,6 @@ async function addInvoicePayment(event) {
     const paymentMethod = methodInput.value;
 
     const paymentNotes = notesInput.value.trim();
-
-
-    // Validate Amount
 
     if (
         amountValue === "" ||
@@ -612,13 +595,9 @@ async function addInvoicePayment(event) {
 
     }
 
-
     const paymentAmount = Number(amountValue);
 
     const balanceDue = Number(currentInvoice.balance_due) || 0;
-
-
-    // Validate Balance
 
     if (balanceDue <= 0) {
 
@@ -629,7 +608,6 @@ async function addInvoicePayment(event) {
         return;
 
     }
-
 
     if (paymentAmount > balanceDue) {
 
@@ -642,9 +620,6 @@ async function addInvoicePayment(event) {
 
     }
 
-
-    // Validate Payment Date
-
     if (
         !paymentDate ||
         !/^\d{4}-\d{2}-\d{2}$/.test(paymentDate) ||
@@ -656,9 +631,6 @@ async function addInvoicePayment(event) {
         return;
 
     }
-
-
-    // Validate Payment Method
 
     const allowedMethods = [
         "Cash",
@@ -675,17 +647,11 @@ async function addInvoicePayment(event) {
 
     }
 
-
-    // Prevent Double Submission
-
     submitButton.disabled = true;
 
     submitButton.textContent = "Saving Payment...";
 
-
     try {
-
-        // Call Supabase RPC
 
         const { error } = await supabaseClient.rpc(
             "add_invoice_payment",
@@ -698,7 +664,6 @@ async function addInvoicePayment(event) {
             }
         );
 
-
         if (error) {
 
             console.error("Add Payment Error:", error);
@@ -707,21 +672,13 @@ async function addInvoicePayment(event) {
 
         }
 
-
-        // Reset Form
-
         paymentForm.reset();
 
         dateInput.value = getTodayDate();
 
-
-        // Reload Invoice Details And Payment History
-
         await getInvoiceDetails();
 
-
         showMessage("Payment Added Successfully!");
-
 
     }
 
@@ -770,22 +727,37 @@ function generateInvoicePDF() {
     const doc = new jsPDF("p", "mm", "a4");
 
     const pageWidth = doc.internal.pageSize.getWidth();
-
     const pageHeight = doc.internal.pageSize.getHeight();
 
     const margin = 15;
 
     const company = currentCompany || {};
-
     const invoice = currentInvoice;
-
     const customer = invoice.customers || {};
 
+    const compactLayout = currentItems.length <= 8;
 
-    // Company Name
+    const itemFontSize = compactLayout ? 9 : 10;
+    const itemPadding = compactLayout ? 1.5 : 3;
+
+    const paymentFontSize = compactLayout ? 8 : 8;
+    const paymentPadding = compactLayout ? 1 : 3;
+
+    const ownerName = company.owner_name ||
+        "Jitendrasinh A Chauhan";
+
+    const balanceDue = Number(invoice.balance_due) || 0;
+    const advancePaid = getOriginalAdvancePaid();
+
+    const footerBottom = pageHeight - 15;
+    const footerTop = footerBottom - 30;
+
+
+    // ======================================
+    // COMPANY DETAILS
+    // ======================================
 
     doc.setFont("helvetica", "bold");
-
     doc.setFontSize(16);
 
     const companyName = company.company_name ||
@@ -795,11 +767,7 @@ function generateInvoicePDF() {
 
     doc.text(companyNameLines, margin, 18);
 
-
-    // Company Address
-
     doc.setFont("helvetica", "normal");
-
     doc.setFontSize(9);
 
     let companyY = 18 + companyNameLines.length * 6;
@@ -814,19 +782,13 @@ function generateInvoicePDF() {
 
     }
 
-
-    // Company Owner Details
-
     const ownerX = pageWidth - margin;
-
-    const ownerName = company.owner_name ||
-        "Jitendrasinh A Chauhan";
-
-    doc.setFont("helvetica", "normal");
 
     doc.setFontSize(9);
 
-    doc.text(ownerName, ownerX, 18, { align: "right" });
+    doc.text(ownerName, ownerX, 18, {
+        align: "right"
+    });
 
     doc.text(
         "Email: " + (company.email || "chauhanjitendrasinh60@gmail.com"),
@@ -842,18 +804,16 @@ function generateInvoicePDF() {
         { align: "right" }
     );
 
-
-    // Horizontal Line
-
     doc.setLineWidth(0.5);
 
     doc.line(margin, 48, pageWidth - margin, 48);
 
 
-    // Invoice Information
+    // ======================================
+    // INVOICE INFORMATION
+    // ======================================
 
     doc.setFontSize(10);
-
     doc.setFont("helvetica", "bold");
 
     doc.text("Invoice Number:", margin, 57);
@@ -871,17 +831,18 @@ function generateInvoicePDF() {
     doc.text(String(invoice.invoice_date || "N/A"), 150, 57);
 
 
-    // Customer Details
+    // ======================================
+    // CUSTOMER DETAILS
+    // ======================================
 
     doc.setFont("helvetica", "bold");
-
     doc.setFontSize(12);
 
     doc.text("BILL TO:", margin, 69);
 
     doc.setFont("helvetica", "normal");
 
-    doc.setFontSize(10);
+    doc.setFontSize(compactLayout ? 9 : 10);
 
     let customerY = 76;
 
@@ -896,18 +857,23 @@ function generateInvoicePDF() {
 
         if (detail) {
 
-            const lines = doc.splitTextToSize(String(detail), 85);
+            const lines = doc.splitTextToSize(
+                String(detail),
+                85
+            );
 
             doc.text(lines, margin, customerY);
 
-            customerY += lines.length * 5;
+            customerY += lines.length * (compactLayout ? 4.5 : 5);
 
         }
 
     });
 
 
-    // Invoice Items Table
+    // ======================================
+    // INVOICE ITEMS TABLE
+    // ======================================
 
     const itemRows = currentItems.map(function(item, index) {
 
@@ -916,15 +882,23 @@ function generateInvoicePDF() {
             item.item_date || "N/A",
             item.item_description || "N/A",
             item.quantity || 1,
-            formatAmount(item.rate),
-            formatAmount(item.amount)
+
+            // Rs. Removed from Rate
+
+            formatAmountWithoutRs(item.rate),
+
+            // Rs. Removed from Amount
+
+            formatAmountWithoutRs(item.amount)
         ];
 
     });
 
     doc.autoTable({
 
-        startY: Math.max(110, customerY + 8),
+        startY: compactLayout
+            ? Math.max(100, customerY + 8)
+            : Math.max(110, customerY + 10),
 
         head: [[
             "No.",
@@ -941,14 +915,20 @@ function generateInvoicePDF() {
 
         margin: {
             left: margin,
-            right: margin
+            right: margin,
+            bottom: compactLayout ? 60 : 20
         },
+
+        pageBreak: compactLayout ? "avoid" : "auto",
+
+        rowPageBreak: "avoid",
 
         styles: {
             font: "helvetica",
-            fontSize: 10,
-            cellPadding: 3,
-            overflow: "linebreak"
+            fontSize: itemFontSize,
+            cellPadding: itemPadding,
+            overflow: "linebreak",
+            valign: "middle"
         },
 
         headStyles: {
@@ -958,38 +938,27 @@ function generateInvoicePDF() {
         },
 
         columnStyles: {
-            0: { cellWidth: 15 },
-            1: { cellWidth: 25 },
+            0: { cellWidth: 12 },
+            1: { cellWidth: 23 },
             2: { cellWidth: "auto" },
-            3: { cellWidth: 15 },
-            4: { cellWidth: 30 },
-            5: { cellWidth: 30 }
+            3: { cellWidth: 13 },
+            4: { cellWidth: 28 },
+            5: { cellWidth: 28 }
         }
 
     });
 
 
-    // Invoice Summary
+    // ======================================
+    // INVOICE SUMMARY
+    // ======================================
 
-    let summaryY = doc.lastAutoTable.finalY + 12;
-
-    if (summaryY + 45 > pageHeight - 20) {
-
-        doc.addPage();
-
-        summaryY = 25;
-
-    }
+    let summaryY = doc.lastAutoTable.finalY +
+        (compactLayout ? 8 : 12);
 
     const summaryX = pageWidth - margin;
 
-    const balanceDue = Number(invoice.balance_due) || 0;
-
-    const advancePaid = getOriginalAdvancePaid();
-
-    doc.setFontSize(10);
-
-    doc.setFont("helvetica", "normal");
+    doc.setFontSize(compactLayout ? 9 : 10);
 
     const summaryDetails = [
 
@@ -1014,11 +983,10 @@ function generateInvoicePDF() {
 
     summaryDetails.forEach(function(detail, index) {
 
-        if (index === 2) {
-            doc.setFont("helvetica", "bold");
-        } else {
-            doc.setFont("helvetica", "normal");
-        }
+        doc.setFont(
+            "helvetica",
+            index === 2 ? "bold" : "normal"
+        );
 
         doc.text(detail[0], summaryX - 65, summaryY);
 
@@ -1026,18 +994,15 @@ function generateInvoicePDF() {
             align: "right"
         });
 
-        summaryY += 7;
+        summaryY += compactLayout ? 6 : 7;
 
     });
-
-
-    // Paid Status
 
     if (balanceDue <= 0) {
 
         doc.setFont("helvetica", "bold");
 
-        doc.setFontSize(11);
+        doc.setFontSize(compactLayout ? 10 : 11);
 
         doc.setTextColor(0, 128, 0);
 
@@ -1047,16 +1012,19 @@ function generateInvoicePDF() {
 
         doc.setTextColor(0, 0, 0);
 
-        summaryY += 7;
+        summaryY += compactLayout ? 6 : 7;
 
     }
 
 
-    // Payment History Table
+    // ======================================
+    // PAYMENT HISTORY
+    // ======================================
 
     if (currentPayments.length > 0) {
 
-        const paymentStartY = summaryY + 12;
+        const paymentStartY = summaryY +
+            (compactLayout ? 8 : 12);
 
         doc.autoTable({
 
@@ -1086,13 +1054,20 @@ function generateInvoicePDF() {
 
             margin: {
                 left: margin,
-                right: margin
+                right: margin,
+                bottom: compactLayout ? 60 : 20
             },
+
+            pageBreak: compactLayout ? "avoid" : "auto",
+
+            rowPageBreak: "avoid",
 
             styles: {
                 font: "helvetica",
-                fontSize: 8,
-                cellPadding: 3
+                fontSize: paymentFontSize,
+                cellPadding: paymentPadding,
+                overflow: "linebreak",
+                valign: "middle"
             },
 
             headStyles: {
@@ -1105,13 +1080,33 @@ function generateInvoicePDF() {
     }
 
 
-    // Final Position
+    // ======================================
+    // FOOTER
+    // ======================================
+
+    // 8 mm gap below Payment History Table
 
     let finalY = currentPayments.length > 0
-        ? doc.lastAutoTable.finalY + 15
-        : summaryY + 10;
+        ? doc.lastAutoTable.finalY + 8
+        : summaryY + 8;
 
-    if (finalY + 35 > pageHeight - 15) {
+    if (compactLayout && finalY > footerTop) {
+
+        if (currentPayments.length > 0) {
+
+            doc.addPage();
+
+            finalY = 25;
+
+        } else {
+
+            finalY = footerTop;
+
+        }
+
+    }
+
+    if (!compactLayout && finalY + 30 > pageHeight - 15) {
 
         doc.addPage();
 
@@ -1120,10 +1115,11 @@ function generateInvoicePDF() {
     }
 
 
-    // Amount In Words
+    // ======================================
+    // AMOUNT IN WORDS
+    // ======================================
 
     doc.setFont("helvetica", "bold");
-
     doc.setFontSize(10);
 
     let amountWords;
@@ -1151,24 +1147,30 @@ function generateInvoicePDF() {
 
     doc.setTextColor(0, 0, 0);
 
-    finalY += amountWordsLines.length * 5 + 10;
+    finalY += amountWordsLines.length * 5 + 5;
 
 
-    // Thank You Message
+    // ======================================
+    // THANK YOU MESSAGE
+    // ======================================
 
     doc.setFont("helvetica", "bold");
-
     doc.setFontSize(11);
 
-    doc.text("Thank you for the business!", margin, finalY);
+    doc.text(
+        "Thank you for the business!",
+        margin,
+        finalY
+    );
 
-    finalY += 8;
+    finalY += 7;
 
 
-    // Company Owner Name
+    // ======================================
+    // COMPANY OWNER NAME
+    // ======================================
 
     doc.setFont("helvetica", "normal");
-
     doc.setFontSize(10);
 
     doc.text(ownerName, margin, finalY);
@@ -1350,9 +1352,6 @@ async function initializeViewInvoicePage() {
 
     if (!hasAccess) return;
 
-
-    // Back Button
-
     const backButton = document.getElementById("backBtn");
 
     if (backButton) {
@@ -1364,9 +1363,6 @@ async function initializeViewInvoicePage() {
         });
 
     }
-
-
-    // Back To List Button
 
     const backToListButton = document.getElementById("backToListBtn");
 
@@ -1380,9 +1376,6 @@ async function initializeViewInvoicePage() {
 
     }
 
-
-    // Download PDF Button
-
     const downloadButton = document.getElementById("downloadPdfBtn");
 
     if (downloadButton) {
@@ -1394,9 +1387,6 @@ async function initializeViewInvoicePage() {
         });
 
     }
-
-
-    // Share PDF Button
 
     const sharePdfButton = document.getElementById("sharePdfBtn");
 
@@ -1410,9 +1400,6 @@ async function initializeViewInvoicePage() {
 
     }
 
-
-    // Add Payment Form
-
     const paymentForm = document.getElementById("paymentForm");
 
     if (paymentForm) {
@@ -1421,9 +1408,6 @@ async function initializeViewInvoicePage() {
 
     }
 
-
-    // Set Default Payment Date
-
     const paymentDate = document.getElementById("paymentDate");
 
     if (paymentDate) {
@@ -1431,9 +1415,6 @@ async function initializeViewInvoicePage() {
         paymentDate.value = getTodayDate();
 
     }
-
-
-    // Load Invoice Details
 
     await getInvoiceDetails();
 

@@ -304,7 +304,7 @@ footer p a {
 
 
 .page-header {
-    margin: 40px 0;
+    margin: 40px 0 30px;
     display: flex;
     align-items: center;
     justify-content: space-between;
@@ -340,4 +340,74 @@ form#companySettingsForm {
     background: #fff;
     margin:  0 0 40px;
     border-radius: 20px;
+}
+
+.inv-card {
+    border: none;
+    border-radius: 20px;
+}
+
+.inv-card .card-header {
+    padding: 15px;
+    background: #fff;
+    border-bottom: solid 1px #f1f1f1;
+}
+
+.inv-card .card-header h5.mb-0 {
+    font-size: 18px;
+    color: #3f51b5;
+    margin: 0;
+}
+
+.inv-card .card-body {}
+
+.inv-card .card-body .form-group {
+    margin: 0 0 10px;
+}
+
+.inv-card .card-body .form-group label {
+    display: block;
+}
+
+.inv-card .card-body .form-group span {
+    background: #f1f1f1;
+    display: block;
+    padding: 15px;
+    margin: 10px 0;
+    border-radius: 7px;
+}
+
+.page-header .page-title p {
+    margin: 0;
+}
+
+.inv-card .card-body strong {
+    display: block;
+    font-size: 14px;
+}
+
+.inv-card .card-body span {
+    background: #f1f1f1;
+    display: block;
+    padding: 15px;
+    margin: 10px 0;
+    border-radius: 7px;
+    font-size: 16px;
+}
+.btn{
+    border-radius: 5px;
+    padding: 8px 15px;
+}
+.btn-primary {
+    background: #3F51B5;
+    border: solid 1px #3F51B5;
+}
+
+.inv-card .card-body table td span {
+        background: inherit;
+        display: block;
+        padding: inherit;
+        margin: inherit;
+        border-radius: inherit;
+        font-size: inherit;
 }
