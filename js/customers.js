@@ -30,31 +30,29 @@ const customerId = urlParams.get("id");
 const customerForm = document.getElementById("customerForm");
 
 
-if (customerForm) {
+async function handleCustomerFormSubmit(event) {
 
-    customerForm.addEventListener("submit", async function(event) {
+    event.preventDefault();
 
-        event.preventDefault();
+    const customerName = document.getElementById("customerName").value.trim();
 
+    const customerEmail = document.getElementById("customerEmail").value.trim();
 
-        const customerName = document.getElementById("customerName").value.trim();
+    const customerPhone = document.getElementById("customerPhone").value.trim();
 
-        const customerEmail = document.getElementById("customerEmail").value.trim();
+    const customerAddress = document.getElementById("customerAddress").value.trim();
 
-        const customerPhone = document.getElementById("customerPhone").value.trim();
+    const customerMessage = document.getElementById("customerMessage");
 
-        const customerAddress = document.getElementById("customerAddress").value.trim();
-
-
-        const customerMessage = document.getElementById("customerMessage");
-
-        const saveButton = document.getElementById("saveCustomerBtn");
+    const saveButton = document.getElementById("saveCustomerBtn");
 
 
-        saveButton.disabled = true;
+    saveButton.disabled = true;
 
-        saveButton.textContent = "Saving...";
+    saveButton.textContent = "Saving...";
 
+
+    try {
 
         let result;
 
@@ -93,21 +91,7 @@ if (customerForm) {
 
 
         if (error) {
-
-            console.log(error.message);
-
-            customerMessage.textContent = error.message;
-
-            customerMessage.className = "text-danger mt-3";
-
-            saveButton.disabled = false;
-
-            saveButton.textContent = editingCustomerId === null
-                ? "Save Customer"
-                : "Update Customer";
-
-            return;
-
+            throw error;
         }
 
 
@@ -124,7 +108,22 @@ if (customerForm) {
 
         window.location.href = "customers.html";
 
-    });
+
+    } catch (error) {
+
+        console.log(error.message);
+
+        customerMessage.textContent = error.message;
+
+        customerMessage.className = "text-danger mt-3";
+
+        saveButton.disabled = false;
+
+        saveButton.textContent = editingCustomerId === null
+            ? "Save Customer"
+            : "Update Customer";
+
+    }
 
 }
 
@@ -241,7 +240,7 @@ function renderCustomerPage() {
 
     // Display Customers
 
-    currentCustomers.forEach(function(customer) {
+    currentCustomers.forEach(function(customer, index) {
 
         const row = document.createElement("tr");
 
@@ -250,7 +249,7 @@ function renderCustomerPage() {
 
         const values = [
 
-            startIndex + currentCustomers.indexOf(customer) + 1,
+            startIndex + index + 1,
             customer.customer_name,
             customer.email || "N/A",
             customer.phone || "N/A",
@@ -307,7 +306,6 @@ function renderCustomerPage() {
 
 
         actionCell.appendChild(deleteButton);
-
 
         row.appendChild(actionCell);
 
@@ -492,22 +490,6 @@ function searchCustomers() {
 }
 
 
-// Search Event
-
-const searchCustomer = document.getElementById("searchCustomer");
-
-
-if (searchCustomer) {
-
-    searchCustomer.addEventListener("input", function() {
-
-        searchCustomers();
-
-    });
-
-}
-
-
 // Edit Customer
 
 async function editCustomer(id) {
@@ -625,9 +607,21 @@ async function deleteCustomer(id) {
 
 async function initializeCustomerPage() {
 
+    // Wait Until Admin Access Check Completes
+
+    const allowed = await window.pageAccessPromise;
+
+    if (!allowed) {
+        return;
+    }
+
+
     // Add / Edit Customer Page
 
     if (customerForm) {
+
+        customerForm.addEventListener("submit", handleCustomerFormSubmit);
+
 
         if (customerId) {
 
@@ -638,6 +632,21 @@ async function initializeCustomerPage() {
             editingCustomerId = null;
 
         }
+
+    }
+
+
+    // Search Event
+
+    const searchCustomer = document.getElementById("searchCustomer");
+
+    if (searchCustomer) {
+
+        searchCustomer.addEventListener("input", function() {
+
+            searchCustomers();
+
+        });
 
     }
 

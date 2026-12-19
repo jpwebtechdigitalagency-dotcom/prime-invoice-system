@@ -1,5 +1,8 @@
 
-// View Invoice Management
+// ==========================================
+// PRIME INVOICE SYSTEM
+// VIEW INVOICE MANAGEMENT
+// ==========================================
 
 
 // Store Invoice Data
@@ -10,7 +13,9 @@ let currentPayments = [];
 let currentCompany = {};
 
 
-// Format Amount
+// ==========================================
+// FORMAT AMOUNT
+// ==========================================
 
 function formatAmount(amount) {
 
@@ -22,7 +27,9 @@ function formatAmount(amount) {
 }
 
 
-// Get Original Advance Payment
+// ==========================================
+// GET ORIGINAL ADVANCE PAYMENT
+// ==========================================
 
 function getOriginalAdvancePaid() {
 
@@ -47,7 +54,9 @@ function getOriginalAdvancePaid() {
 }
 
 
-// Convert Number Into Words
+// ==========================================
+// CONVERT NUMBER INTO WORDS
+// ==========================================
 
 function numberToWords(number) {
 
@@ -98,12 +107,16 @@ function numberToWords(number) {
 }
 
 
-// Convert Amount Into Words
+// ==========================================
+// CONVERT AMOUNT INTO WORDS
+// ==========================================
 
 function amountToWords(amount) {
 
     const totalPaise = Math.round(Number(amount || 0) * 100);
+
     const rupees = Math.floor(totalPaise / 100);
+
     const paise = totalPaise % 100;
 
     let words = numberToWords(rupees) + " Rupees";
@@ -117,31 +130,55 @@ function amountToWords(amount) {
 }
 
 
-// Get Invoice ID From URL
+// ==========================================
+// GET TODAY DATE
+// ==========================================
 
-const urlParams = new URLSearchParams(window.location.search);
-const invoiceId = urlParams.get("id");
+function getTodayDate() {
 
+    const today = new Date();
 
-// Back To Invoice List
+    const year = today.getFullYear();
 
-document.getElementById("backBtn").addEventListener("click", function() {
-    window.location.href = "invoices.html";
-});
+    const month = String(today.getMonth() + 1).padStart(2, "0");
 
-document.getElementById("backToListBtn").addEventListener("click", function() {
-    window.location.href = "invoices.html";
-});
+    const day = String(today.getDate()).padStart(2, "0");
 
+    return `${year}-${month}-${day}`;
 
-// Display Message
-
-function showMessage(message) {
-    document.getElementById("invoiceMessage").textContent = message;
 }
 
 
-// Get Company Details
+// ==========================================
+// GET INVOICE ID FROM URL
+// ==========================================
+
+const urlParams = new URLSearchParams(window.location.search);
+
+const invoiceId = urlParams.get("id");
+
+
+// ==========================================
+// DISPLAY MESSAGE
+// ==========================================
+
+function showMessage(message, type = "success") {
+
+    const invoiceMessage = document.getElementById("invoiceMessage");
+
+    if (!invoiceMessage) return;
+
+    invoiceMessage.textContent = message;
+
+    invoiceMessage.className = "mt-3 " +
+        (type === "error" ? "text-danger" : "text-success");
+
+}
+
+
+// ==========================================
+// GET COMPANY DETAILS
+// ==========================================
 
 async function getCompanyDetails() {
 
@@ -153,8 +190,11 @@ async function getCompanyDetails() {
         .maybeSingle();
 
     if (error) {
+
         console.log("Company Details Error:", error.message);
+
         return {};
+
     }
 
     return data || {};
@@ -162,114 +202,196 @@ async function getCompanyDetails() {
 }
 
 
-// Get Invoice Details
+// ==========================================
+// UPDATE PAYMENT FORM VISIBILITY
+// ==========================================
 
-async function getInvoiceDetails() {
+function updatePaymentFormVisibility() {
 
-    if (!invoiceId || !/^\d+$/.test(invoiceId)) {
-        showMessage("Invalid Invoice ID");
-        return;
-    }
+    const paymentCard = document.getElementById("addPaymentCard");
 
-    const { data: invoice, error } = await supabaseClient
-        .from("invoices")
-        .select(`
-            *,
-            customers (
-                customer_name,
-                email,
-                phone,
-                address
-            )
-        `)
-        .eq("id", invoiceId)
-        .single();
+    const paymentAmount = document.getElementById("paymentAmount");
 
-    if (error) {
-        console.log(error.message);
-        showMessage("Unable to load invoice details");
-        return;
-    }
+    const balanceDue = Number(currentInvoice?.balance_due) || 0;
 
-    currentInvoice = invoice;
-
-
-    // Invoice Information
-
-    document.getElementById("invoiceNumber").textContent =
-        invoice.invoice_number || "N/A";
-
-    document.getElementById("invoiceDate").textContent =
-        invoice.invoice_date || "N/A";
-
-
-    // Customer Information
-
-    const customer = invoice.customers || {};
-
-    document.getElementById("customerName").textContent =
-        customer.customer_name || "N/A";
-
-    document.getElementById("customerEmail").textContent =
-        customer.email || "N/A";
-
-    document.getElementById("customerPhone").textContent =
-        customer.phone || "N/A";
-
-    document.getElementById("customerAddress").textContent =
-        customer.address || "N/A";
-
-
-    // Get Other Details
-
-    await getInvoiceItems(invoice.id);
-    await getPaymentHistory(invoice.id);
-
-    currentCompany = await getCompanyDetails();
-
-
-    // Invoice Summary
-
-    const totalAmount = Number(invoice.total_amount) || 0;
-    const advancePaid = getOriginalAdvancePaid();
-    const balanceDue = Number(invoice.balance_due) || 0;
-
-    document.getElementById("subtotal").textContent =
-        formatAmount(invoice.subtotal);
-
-    document.getElementById("taxAmount").textContent =
-        formatAmount(invoice.tax_amount);
-
-    document.getElementById("grandTotal").textContent =
-        formatAmount(totalAmount);
-
-    document.getElementById("advancePaid").textContent =
-        formatAmount(advancePaid);
-
-    document.getElementById("balanceDue").textContent =
-        formatAmount(balanceDue);
-
-
-    // Invoice Status
-
-    let status = "";
+    if (!paymentCard) return;
 
     if (balanceDue <= 0) {
-        status = "Paid";
-    } else if (advancePaid > 0) {
-        status = "Partial";
-    } else {
-        status = "Unpaid";
-    }
 
-    document.getElementById("invoiceStatus").textContent = status;
+        paymentCard.style.display = "none";
+
+    } else {
+
+        paymentCard.style.display = "block";
+
+        if (paymentAmount) {
+
+            paymentAmount.max = balanceDue.toFixed(2);
+
+        }
+
+    }
 
 }
 
 
-// Get Invoice Items
+// ==========================================
+// GET INVOICE DETAILS
+// ==========================================
+
+async function getInvoiceDetails() {
+
+    const hasAccess = await window.pageAccessPromise;
+
+    if (!hasAccess) return;
+
+    if (!invoiceId || !/^\d+$/.test(invoiceId)) {
+
+        showMessage("Invalid Invoice ID", "error");
+
+        return;
+
+    }
+
+    try {
+
+        const { data: invoice, error } = await supabaseClient
+            .from("invoices")
+            .select(`
+                *,
+                customers (
+                    customer_name,
+                    email,
+                    phone,
+                    address
+                )
+            `)
+            .eq("id", invoiceId)
+            .single();
+
+        if (error) {
+
+            console.log("Invoice Details Error:", error.message);
+
+            showMessage("Unable to load invoice details", "error");
+
+            return;
+
+        }
+
+        currentInvoice = invoice;
+
+
+        // Invoice Information
+
+        document.getElementById("invoiceNumber").textContent =
+            invoice.invoice_number || "N/A";
+
+        document.getElementById("invoiceDate").textContent =
+            invoice.invoice_date || "N/A";
+
+
+        // Customer Information
+
+        const customer = invoice.customers || {};
+
+        document.getElementById("customerName").textContent =
+            customer.customer_name || "N/A";
+
+        document.getElementById("customerEmail").textContent =
+            customer.email || "N/A";
+
+        document.getElementById("customerPhone").textContent =
+            customer.phone || "N/A";
+
+        document.getElementById("customerAddress").textContent =
+            customer.address || "N/A";
+
+
+        // Get Other Details
+
+        await getInvoiceItems(invoice.id);
+
+        await getPaymentHistory(invoice.id);
+
+        currentCompany = await getCompanyDetails();
+
+
+        // Invoice Summary
+
+        const totalAmount = Number(invoice.total_amount) || 0;
+
+        const advancePaid = getOriginalAdvancePaid();
+
+        const balanceDue = Number(invoice.balance_due) || 0;
+
+
+        document.getElementById("subtotal").textContent =
+            formatAmount(invoice.subtotal);
+
+        document.getElementById("taxAmount").textContent =
+            formatAmount(invoice.tax_amount);
+
+        document.getElementById("grandTotal").textContent =
+            formatAmount(totalAmount);
+
+        document.getElementById("advancePaid").textContent =
+            formatAmount(advancePaid);
+
+        document.getElementById("balanceDue").textContent =
+            formatAmount(balanceDue);
+
+
+        // Invoice Status
+
+        let status = "";
+
+        if (balanceDue <= 0) {
+
+            status = "Paid";
+
+        } else if (totalAmount > balanceDue) {
+
+            status = "Partial";
+
+        } else {
+
+            status = "Unpaid";
+
+        }
+
+        document.getElementById("invoiceStatus").textContent = status;
+
+
+        // Payment Form Visibility
+
+        updatePaymentFormVisibility();
+
+    }
+
+    catch (error) {
+
+        console.error("Invoice Loading Error:", error);
+
+        showMessage(
+            "Something went wrong while loading invoice details.",
+            "error"
+        );
+
+    }
+
+}
+
+
+// ==========================================
+// GET INVOICE ITEMS
+// ==========================================
 
 async function getInvoiceItems(invoiceId) {
+
+    const invoiceItems = document.getElementById("invoiceItems");
+
+    if (!invoiceItems) return;
 
     const { data, error } = await supabaseClient
         .from("invoice_items")
@@ -277,13 +399,11 @@ async function getInvoiceItems(invoiceId) {
         .eq("invoice_id", invoiceId)
         .order("id", { ascending: true });
 
-    const invoiceItems = document.getElementById("invoiceItems");
-
     invoiceItems.innerHTML = "";
 
     if (error) {
 
-        console.log(error.message);
+        console.log("Invoice Items Error:", error.message);
 
         invoiceItems.innerHTML = `
             <tr>
@@ -294,6 +414,7 @@ async function getInvoiceItems(invoiceId) {
         `;
 
         return;
+
     }
 
     currentItems = data || [];
@@ -309,6 +430,7 @@ async function getInvoiceItems(invoiceId) {
         `;
 
         return;
+
     }
 
     currentItems.forEach(function(item, index) {
@@ -327,7 +449,9 @@ async function getInvoiceItems(invoiceId) {
         values.forEach(function(value) {
 
             const cell = document.createElement("td");
+
             cell.textContent = value;
+
             row.appendChild(cell);
 
         });
@@ -339,9 +463,15 @@ async function getInvoiceItems(invoiceId) {
 }
 
 
-// Get Payment History
+// ==========================================
+// GET PAYMENT HISTORY
+// ==========================================
 
 async function getPaymentHistory(invoiceId) {
+
+    const paymentHistory = document.getElementById("paymentHistory");
+
+    if (!paymentHistory) return;
 
     const { data, error } = await supabaseClient
         .from("payments")
@@ -350,13 +480,11 @@ async function getPaymentHistory(invoiceId) {
         .order("payment_date", { ascending: true })
         .order("id", { ascending: true });
 
-    const paymentHistory = document.getElementById("paymentHistory");
-
     paymentHistory.innerHTML = "";
 
     if (error) {
 
-        console.log(error.message);
+        console.log("Payment History Error:", error.message);
 
         paymentHistory.innerHTML = `
             <tr>
@@ -367,6 +495,7 @@ async function getPaymentHistory(invoiceId) {
         `;
 
         return;
+
     }
 
     currentPayments = data || [];
@@ -382,6 +511,7 @@ async function getPaymentHistory(invoiceId) {
         `;
 
         return;
+
     }
 
     currentPayments.forEach(function(payment, index) {
@@ -399,7 +529,9 @@ async function getPaymentHistory(invoiceId) {
         values.forEach(function(value) {
 
             const cell = document.createElement("td");
+
             cell.textContent = value;
+
             row.appendChild(cell);
 
         });
@@ -411,7 +543,213 @@ async function getPaymentHistory(invoiceId) {
 }
 
 
-// Generate Invoice PDF
+// ==========================================
+// ADD PAYMENT
+// ==========================================
+
+async function addInvoicePayment(event) {
+
+    event.preventDefault();
+
+    const hasAccess = await window.pageAccessPromise;
+
+    if (!hasAccess) return;
+
+    if (!currentInvoice) {
+
+        showMessage("Invoice Details Not Loaded", "error");
+
+        return;
+
+    }
+
+
+    // Get Form Elements
+
+    const paymentForm = document.getElementById("paymentForm");
+
+    const amountInput = document.getElementById("paymentAmount");
+
+    const dateInput = document.getElementById("paymentDate");
+
+    const methodInput = document.getElementById("paymentMethod");
+
+    const notesInput = document.getElementById("paymentNotes");
+
+    const submitButton = document.getElementById("addPaymentBtn");
+
+
+    if (!paymentForm || !amountInput || !dateInput ||
+        !methodInput || !notesInput || !submitButton) {
+
+        return;
+
+    }
+
+
+    // Get Values
+
+    const amountValue = amountInput.value.trim();
+
+    const paymentDate = dateInput.value;
+
+    const paymentMethod = methodInput.value;
+
+    const paymentNotes = notesInput.value.trim();
+
+
+    // Validate Amount
+
+    if (
+        amountValue === "" ||
+        !Number.isFinite(Number(amountValue)) ||
+        Number(amountValue) <= 0
+    ) {
+
+        showMessage("Please Enter a Valid Payment Amount.", "error");
+
+        return;
+
+    }
+
+
+    const paymentAmount = Number(amountValue);
+
+    const balanceDue = Number(currentInvoice.balance_due) || 0;
+
+
+    // Validate Balance
+
+    if (balanceDue <= 0) {
+
+        showMessage("This Invoice Is Already Fully Paid.", "error");
+
+        updatePaymentFormVisibility();
+
+        return;
+
+    }
+
+
+    if (paymentAmount > balanceDue) {
+
+        showMessage(
+            "Payment Cannot Exceed Balance Due: " + formatAmount(balanceDue),
+            "error"
+        );
+
+        return;
+
+    }
+
+
+    // Validate Payment Date
+
+    if (
+        !paymentDate ||
+        !/^\d{4}-\d{2}-\d{2}$/.test(paymentDate) ||
+        Number.isNaN(Date.parse(paymentDate + "T00:00:00"))
+    ) {
+
+        showMessage("Please Select a Valid Payment Date.", "error");
+
+        return;
+
+    }
+
+
+    // Validate Payment Method
+
+    const allowedMethods = [
+        "Cash",
+        "UPI",
+        "Bank Transfer",
+        "Cheque"
+    ];
+
+    if (!allowedMethods.includes(paymentMethod)) {
+
+        showMessage("Please Select a Valid Payment Method.", "error");
+
+        return;
+
+    }
+
+
+    // Prevent Double Submission
+
+    submitButton.disabled = true;
+
+    submitButton.textContent = "Saving Payment...";
+
+
+    try {
+
+        // Call Supabase RPC
+
+        const { error } = await supabaseClient.rpc(
+            "add_invoice_payment",
+            {
+                p_invoice_id: Number(invoiceId),
+                p_amount: paymentAmount,
+                p_payment_date: paymentDate,
+                p_payment_method: paymentMethod,
+                p_notes: paymentNotes || null
+            }
+        );
+
+
+        if (error) {
+
+            console.error("Add Payment Error:", error);
+
+            throw error;
+
+        }
+
+
+        // Reset Form
+
+        paymentForm.reset();
+
+        dateInput.value = getTodayDate();
+
+
+        // Reload Invoice Details And Payment History
+
+        await getInvoiceDetails();
+
+
+        showMessage("Payment Added Successfully!");
+
+
+    }
+
+    catch (error) {
+
+        console.error("Payment Save Error:", error);
+
+        showMessage(
+            error.message || "Unable to Add Payment.",
+            "error"
+        );
+
+    }
+
+    finally {
+
+        submitButton.disabled = false;
+
+        submitButton.textContent = "Add Payment";
+
+    }
+
+}
+
+
+// ==========================================
+// GENERATE INVOICE PDF
+// ==========================================
 
 function generateInvoicePDF() {
 
@@ -432,18 +770,22 @@ function generateInvoicePDF() {
     const doc = new jsPDF("p", "mm", "a4");
 
     const pageWidth = doc.internal.pageSize.getWidth();
+
     const pageHeight = doc.internal.pageSize.getHeight();
 
     const margin = 15;
 
     const company = currentCompany || {};
+
     const invoice = currentInvoice;
+
     const customer = invoice.customers || {};
 
 
-    // Company Name - Left Side
+    // Company Name
 
     doc.setFont("helvetica", "bold");
+
     doc.setFontSize(16);
 
     const companyName = company.company_name ||
@@ -454,9 +796,10 @@ function generateInvoicePDF() {
     doc.text(companyNameLines, margin, 18);
 
 
-    // Company Address - Left Side
+    // Company Address
 
     doc.setFont("helvetica", "normal");
+
     doc.setFontSize(9);
 
     let companyY = 18 + companyNameLines.length * 6;
@@ -472,7 +815,7 @@ function generateInvoicePDF() {
     }
 
 
-    // Company Owner Details - Right Side
+    // Company Owner Details
 
     const ownerX = pageWidth - margin;
 
@@ -480,11 +823,10 @@ function generateInvoicePDF() {
         "Jitendrasinh A Chauhan";
 
     doc.setFont("helvetica", "normal");
+
     doc.setFontSize(9);
 
-    doc.text(ownerName, ownerX, 18, {
-        align: "right"
-    });
+    doc.text(ownerName, ownerX, 18, { align: "right" });
 
     doc.text(
         "Email: " + (company.email || "chauhanjitendrasinh60@gmail.com"),
@@ -504,12 +846,14 @@ function generateInvoicePDF() {
     // Horizontal Line
 
     doc.setLineWidth(0.5);
+
     doc.line(margin, 48, pageWidth - margin, 48);
 
 
     // Invoice Information
 
     doc.setFontSize(10);
+
     doc.setFont("helvetica", "bold");
 
     doc.text("Invoice Number:", margin, 57);
@@ -518,30 +862,25 @@ function generateInvoicePDF() {
 
     doc.text(String(invoice.invoice_number || "N/A"), 48, 57);
 
-
-    // Invoice Date - Right Side
-
     doc.setFont("helvetica", "bold");
 
     doc.text("Invoice Date:", 120, 57);
 
     doc.setFont("helvetica", "normal");
 
-    doc.text(
-        String(invoice.invoice_date || "N/A"),
-        150,
-        57
-    );
+    doc.text(String(invoice.invoice_date || "N/A"), 150, 57);
 
 
     // Customer Details
 
     doc.setFont("helvetica", "bold");
+
     doc.setFontSize(12);
 
     doc.text("BILL TO:", margin, 69);
 
     doc.setFont("helvetica", "normal");
+
     doc.setFontSize(10);
 
     let customerY = 76;
@@ -635,8 +974,11 @@ function generateInvoicePDF() {
     let summaryY = doc.lastAutoTable.finalY + 12;
 
     if (summaryY + 45 > pageHeight - 20) {
+
         doc.addPage();
+
         summaryY = 25;
+
     }
 
     const summaryX = pageWidth - margin;
@@ -646,19 +988,20 @@ function generateInvoicePDF() {
     const advancePaid = getOriginalAdvancePaid();
 
     doc.setFontSize(10);
+
     doc.setFont("helvetica", "normal");
 
     const summaryDetails = [
 
         ["Subtotal:", formatAmount(invoice.subtotal)],
+
         ["Tax Amount:", formatAmount(invoice.tax_amount)],
+
         ["Grand Total:", formatAmount(invoice.total_amount)],
+
         ["Advance Paid:", formatAmount(advancePaid)]
 
     ];
-
-
-    // Show Balance Due Only When Unpaid Amount Exists
 
     if (balanceDue > 0) {
 
@@ -669,9 +1012,6 @@ function generateInvoicePDF() {
 
     }
 
-
-    // Print Invoice Summary
-
     summaryDetails.forEach(function(detail, index) {
 
         if (index === 2) {
@@ -680,9 +1020,7 @@ function generateInvoicePDF() {
             doc.setFont("helvetica", "normal");
         }
 
-        doc.text(detail[0], summaryX - 65, summaryY, {
-            align: "left"
-        });
+        doc.text(detail[0], summaryX - 65, summaryY);
 
         doc.text(detail[1], summaryX, summaryY, {
             align: "right"
@@ -693,12 +1031,14 @@ function generateInvoicePDF() {
     });
 
 
-    // Paid Status In Green Color
+    // Paid Status
 
     if (balanceDue <= 0) {
 
         doc.setFont("helvetica", "bold");
+
         doc.setFontSize(11);
+
         doc.setTextColor(0, 128, 0);
 
         doc.text("Status: PAID", summaryX, summaryY, {
@@ -771,12 +1111,10 @@ function generateInvoicePDF() {
         ? doc.lastAutoTable.finalY + 15
         : summaryY + 10;
 
-
-    // Check Page Space
-
     if (finalY + 35 > pageHeight - 15) {
 
         doc.addPage();
+
         finalY = 25;
 
     }
@@ -785,6 +1123,7 @@ function generateInvoicePDF() {
     // Amount In Words
 
     doc.setFont("helvetica", "bold");
+
     doc.setFontSize(10);
 
     let amountWords;
@@ -793,14 +1132,12 @@ function generateInvoicePDF() {
 
         amountWords = "Fully Paid.";
 
-        // Green Color
         doc.setTextColor(0, 128, 0);
 
     } else {
 
         amountWords = amountToWords(balanceDue);
 
-        // Black Color
         doc.setTextColor(0, 0, 0);
 
     }
@@ -812,7 +1149,6 @@ function generateInvoicePDF() {
 
     doc.text(amountWordsLines, margin, finalY);
 
-    // Reset Text Color
     doc.setTextColor(0, 0, 0);
 
     finalY += amountWordsLines.length * 5 + 10;
@@ -821,6 +1157,7 @@ function generateInvoicePDF() {
     // Thank You Message
 
     doc.setFont("helvetica", "bold");
+
     doc.setFontSize(11);
 
     doc.text("Thank you for the business!", margin, finalY);
@@ -831,17 +1168,19 @@ function generateInvoicePDF() {
     // Company Owner Name
 
     doc.setFont("helvetica", "normal");
+
     doc.setFontSize(10);
 
     doc.text(ownerName, margin, finalY);
-
 
     return doc;
 
 }
 
 
-// Get PDF File Name
+// ==========================================
+// GET PDF FILE NAME
+// ==========================================
 
 function getInvoiceFileName() {
 
@@ -851,13 +1190,22 @@ function getInvoiceFileName() {
 }
 
 
-// Download Invoice PDF
+// ==========================================
+// DOWNLOAD INVOICE PDF
+// ==========================================
 
 async function downloadInvoicePDF() {
 
+    const hasAccess = await window.pageAccessPromise;
+
+    if (!hasAccess) return;
+
     const downloadButton = document.getElementById("downloadPdfBtn");
 
+    if (!downloadButton) return;
+
     downloadButton.disabled = true;
+
     downloadButton.textContent = "Generating PDF...";
 
     try {
@@ -868,15 +1216,20 @@ async function downloadInvoicePDF() {
 
         showMessage("Invoice PDF Downloaded Successfully!");
 
-    } catch (error) {
+    }
+
+    catch (error) {
 
         console.log("PDF Error:", error);
 
-        showMessage("Unable to Generate PDF: " + error.message);
+        showMessage("Unable to Generate PDF: " + error.message, "error");
 
-    } finally {
+    }
+
+    finally {
 
         downloadButton.disabled = false;
+
         downloadButton.textContent = "Download PDF";
 
     }
@@ -884,30 +1237,33 @@ async function downloadInvoicePDF() {
 }
 
 
-// Share Invoice PDF
+// ==========================================
+// SHARE INVOICE PDF
+// ==========================================
 
 async function shareInvoicePDF() {
 
+    const hasAccess = await window.pageAccessPromise;
+
+    if (!hasAccess) return;
+
     const shareButton = document.getElementById("sharePdfBtn");
 
-    if (!shareButton) {
-        return;
-    }
+    if (!shareButton) return;
 
     if (!currentInvoice) {
-        showMessage("Invoice Details Not Loaded");
+
+        showMessage("Invoice Details Not Loaded", "error");
+
         return;
+
     }
 
-    // Check Browser Sharing Support
-
-    if (
-        !navigator.share ||
-        !navigator.canShare
-    ) {
+    if (!navigator.share || !navigator.canShare) {
 
         showMessage(
-            "Direct PDF Sharing is not supported in this browser. Please use Download PDF."
+            "Direct PDF Sharing is not supported in this browser. Please use Download PDF.",
+            "error"
         );
 
         return;
@@ -915,19 +1271,14 @@ async function shareInvoicePDF() {
     }
 
     shareButton.disabled = true;
+
     shareButton.textContent = "Preparing PDF...";
 
     try {
 
-        // Generate PDF
-
         const doc = generateInvoicePDF();
 
-        // Convert PDF Into Blob
-
         const pdfBlob = doc.output("blob");
-
-        // Create PDF File
 
         const pdfFile = new File(
             [pdfBlob],
@@ -937,21 +1288,16 @@ async function shareInvoicePDF() {
             }
         );
 
-
-        // Check File Sharing Support
-
         if (!navigator.canShare({ files: [pdfFile] })) {
 
             showMessage(
-                "This browser does not support PDF file sharing. Please use Download PDF."
+                "This browser does not support PDF file sharing. Please use Download PDF.",
+                "error"
             );
 
             return;
 
         }
-
-
-        // Share PDF
 
         await navigator.share({
 
@@ -963,26 +1309,30 @@ async function shareInvoicePDF() {
 
         });
 
-
         showMessage("PDF Shared Successfully!");
 
-    } catch (error) {
+    }
+
+    catch (error) {
 
         console.log("Share PDF Error:", error);
 
         if (error.name === "AbortError") {
 
-            showMessage("PDF Sharing Cancelled.");
+            showMessage("PDF Sharing Cancelled.", "error");
 
         } else {
 
-            showMessage("Unable to Share PDF: " + error.message);
+            showMessage("Unable to Share PDF: " + error.message, "error");
 
         }
 
-    } finally {
+    }
+
+    finally {
 
         shareButton.disabled = false;
+
         shareButton.textContent = "Share PDF";
 
     }
@@ -990,26 +1340,113 @@ async function shareInvoicePDF() {
 }
 
 
-// Download PDF Button
+// ==========================================
+// INITIALIZE VIEW INVOICE PAGE
+// ==========================================
 
-document.getElementById("downloadPdfBtn").addEventListener("click", function() {
-    downloadInvoicePDF();
-});
+async function initializeViewInvoicePage() {
+
+    const hasAccess = await window.pageAccessPromise;
+
+    if (!hasAccess) return;
 
 
-// Share PDF Button
+    // Back Button
 
-const sharePdfButton = document.getElementById("sharePdfBtn");
+    const backButton = document.getElementById("backBtn");
 
-if (sharePdfButton) {
+    if (backButton) {
 
-    sharePdfButton.addEventListener("click", function() {
-        shareInvoicePDF();
-    });
+        backButton.addEventListener("click", function() {
+
+            window.location.href = "invoices.html";
+
+        });
+
+    }
+
+
+    // Back To List Button
+
+    const backToListButton = document.getElementById("backToListBtn");
+
+    if (backToListButton) {
+
+        backToListButton.addEventListener("click", function() {
+
+            window.location.href = "invoices.html";
+
+        });
+
+    }
+
+
+    // Download PDF Button
+
+    const downloadButton = document.getElementById("downloadPdfBtn");
+
+    if (downloadButton) {
+
+        downloadButton.addEventListener("click", function() {
+
+            downloadInvoicePDF();
+
+        });
+
+    }
+
+
+    // Share PDF Button
+
+    const sharePdfButton = document.getElementById("sharePdfBtn");
+
+    if (sharePdfButton) {
+
+        sharePdfButton.addEventListener("click", function() {
+
+            shareInvoicePDF();
+
+        });
+
+    }
+
+
+    // Add Payment Form
+
+    const paymentForm = document.getElementById("paymentForm");
+
+    if (paymentForm) {
+
+        paymentForm.addEventListener("submit", addInvoicePayment);
+
+    }
+
+
+    // Set Default Payment Date
+
+    const paymentDate = document.getElementById("paymentDate");
+
+    if (paymentDate) {
+
+        paymentDate.value = getTodayDate();
+
+    }
+
+
+    // Load Invoice Details
+
+    await getInvoiceDetails();
 
 }
 
 
-// Run Invoice Details
+// ==========================================
+// START VIEW INVOICE PAGE
+// ==========================================
 
-getInvoiceDetails();
+initializeViewInvoicePage();
+
+
+// ==========================================
+// END VIEW INVOICE MANAGEMENT
+// ==========================================

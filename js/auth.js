@@ -1,55 +1,136 @@
 
-// Authentication Functions
-
-async function loginUser(email, password) {
-
-    console.log("Login Function Called");
-
-}
-
-async function logoutUser() {
-
-    console.log("Logout Function Called");
-
-}
+// ==========================================
+// PRIME INVOICE SYSTEM
+// AUTHENTICATION FUNCTIONS
+// ==========================================
 
 
-
-// Login Form
+// ==========================================
+// LOGIN FORM
+// ==========================================
 
 const loginForm = document.getElementById("loginForm");
 
-loginForm.addEventListener("submit", async function(event) {
+if (loginForm) {
 
-    event.preventDefault();
+    loginForm.addEventListener("submit", async function(event) {
 
-    // Get Form Values
+        event.preventDefault();
 
-    const email = document.getElementById("email").value.trim();
 
-    const password = document.getElementById("password").value;
+        // Get Form Values
 
-    const loginMessage = document.getElementById("loginMessage");
+        const email = document.getElementById("email").value.trim();
 
-    // Supabase Login
+        const password = document.getElementById("password").value;
 
-    const { data, error } = await supabaseClient.auth.signInWithPassword({
-        email: email,
-        password: password
+        const loginMessage = document.getElementById("loginMessage");
+
+        const loginButton = loginForm.querySelector(
+            'button[type="submit"]'
+        );
+
+
+        // Clear Previous Message
+
+        loginMessage.textContent = "";
+
+        loginMessage.style.color = "";
+
+
+        // Disable Login Button
+
+        if (loginButton) {
+
+            loginButton.disabled = true;
+
+            loginButton.textContent = "Please Wait...";
+
+        }
+
+
+        try {
+
+            // Supabase Login
+
+            const { data, error } =
+                await supabaseClient.auth.signInWithPassword({
+
+                    email: email,
+
+                    password: password
+
+                });
+
+
+            if (error) {
+
+                throw error;
+
+            }
+
+
+            // Check Admin Permission
+
+            const { data: isAdmin, error: adminError } =
+                await supabaseClient.rpc("is_app_admin");
+
+
+            if (adminError || !isAdmin) {
+
+                // Logout Unauthorized User
+
+                await supabaseClient.auth.signOut({
+                    scope: "local"
+                });
+
+
+                throw new Error(
+                    "Access Denied! Only Admin users can login."
+                );
+
+            }
+
+
+            // Login Successful
+
+            loginMessage.textContent = "Login Successful!";
+
+            loginMessage.style.color = "green";
+
+
+            // Redirect To Dashboard
+
+            window.location.replace("index.html");
+
+
+        } catch (error) {
+
+            console.error("Login Error:", error);
+
+
+            loginMessage.textContent = error.message;
+
+            loginMessage.style.color = "red";
+
+
+            // Enable Login Button
+
+            if (loginButton) {
+
+                loginButton.disabled = false;
+
+                loginButton.textContent = "Login";
+
+            }
+
+        }
+
     });
 
-    if (error) {
+}
 
-        loginMessage.textContent = error.message;
 
-    } else {
-
-        loginMessage.textContent = "Login Successful!";
-
-        console.log(data);
-
-        window.location.href = "index.html";
-
-    }
-
-});
+// ==========================================
+// END AUTHENTICATION
+// ==========================================

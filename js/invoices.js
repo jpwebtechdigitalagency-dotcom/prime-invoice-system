@@ -1,5 +1,8 @@
 
-// Invoice Management
+// ==========================================
+// PRIME INVOICE SYSTEM
+// INVOICE MANAGEMENT
+// ==========================================
 
 
 // Pagination Settings
@@ -93,7 +96,9 @@ async function getInvoices() {
     if (error) {
 
         console.log(error.message);
+
         alert("Unable to load invoices: " + error.message);
+
         return;
 
     }
@@ -193,6 +198,11 @@ function displayInvoices() {
 
     const invoiceList = document.getElementById("invoiceList");
 
+    if (!invoiceList) {
+        return;
+    }
+
+
     invoiceList.innerHTML = "";
 
 
@@ -281,14 +291,18 @@ function displayInvoices() {
         const viewButton = document.createElement("button");
 
         viewButton.type = "button";
+
         viewButton.textContent = "View";
+
         viewButton.className = "btn btn-primary btn-sm me-1";
+
 
         viewButton.addEventListener("click", function() {
 
             window.location.href = "view-invoice.html?id=" + invoice.id;
 
         });
+
 
         actionCell.appendChild(viewButton);
 
@@ -300,7 +314,9 @@ function displayInvoices() {
             const paidButton = document.createElement("button");
 
             paidButton.type = "button";
+
             paidButton.textContent = "Mark as Paid";
+
             paidButton.className = "btn btn-success btn-sm me-1";
 
 
@@ -319,6 +335,7 @@ function displayInvoices() {
 
 
                 paidButton.disabled = true;
+
                 paidButton.textContent = "Updating...";
 
 
@@ -337,6 +354,7 @@ function displayInvoices() {
                     alert("Unable to update payment: " + error.message);
 
                     paidButton.disabled = false;
+
                     paidButton.textContent = "Mark as Paid";
 
                     return;
@@ -361,7 +379,9 @@ function displayInvoices() {
         const deleteButton = document.createElement("button");
 
         deleteButton.type = "button";
+
         deleteButton.textContent = "Delete";
+
         deleteButton.className = "btn btn-danger btn-sm";
 
 
@@ -391,6 +411,7 @@ function displayInvoices() {
 
 
             deleteButton.disabled = true;
+
             deleteButton.textContent = "Deleting...";
 
 
@@ -409,6 +430,7 @@ function displayInvoices() {
                 alert("Unable to delete invoice: " + error.message);
 
                 deleteButton.disabled = false;
+
                 deleteButton.textContent = "Delete";
 
                 return;
@@ -453,6 +475,7 @@ function displayPagination() {
         return;
     }
 
+
     pagination.innerHTML = "";
 
 
@@ -491,10 +514,13 @@ function displayPagination() {
     const previousButton = document.createElement("button");
 
     previousButton.type = "button";
+
     previousButton.textContent = "Previous";
+
     previousButton.className = "btn btn-outline-primary btn-sm";
 
     previousButton.disabled = currentPage === 1;
+
 
     previousButton.addEventListener("click", function() {
 
@@ -508,6 +534,7 @@ function displayPagination() {
 
     });
 
+
     paginationWrapper.appendChild(previousButton);
 
 
@@ -518,6 +545,7 @@ function displayPagination() {
         const pageButton = document.createElement("button");
 
         pageButton.type = "button";
+
         pageButton.textContent = page;
 
         pageButton.className = page === currentPage
@@ -544,10 +572,13 @@ function displayPagination() {
     const nextButton = document.createElement("button");
 
     nextButton.type = "button";
+
     nextButton.textContent = "Next";
+
     nextButton.className = "btn btn-outline-primary btn-sm";
 
     nextButton.disabled = currentPage === totalPages;
+
 
     nextButton.addEventListener("click", function() {
 
@@ -560,6 +591,7 @@ function displayPagination() {
         }
 
     });
+
 
     paginationWrapper.appendChild(nextButton);
 
@@ -591,81 +623,106 @@ function displayPagination() {
 }
 
 
-// Search Customer Event
+// Initialize Invoice Page
 
-const searchInvoice = document.getElementById("searchInvoice");
+async function initializeInvoicePage() {
 
-if (searchInvoice) {
+    // Wait Until Admin Access Check Completes
 
-    searchInvoice.addEventListener("input", function() {
+    const allowed = await window.pageAccessPromise;
 
-        searchInvoices();
+    if (!allowed) {
+        return;
+    }
 
-    });
+
+    // Search Customer Event
+
+    const searchInvoice = document.getElementById("searchInvoice");
+
+    if (searchInvoice) {
+
+        searchInvoice.addEventListener("input", function() {
+
+            searchInvoices();
+
+        });
+
+    }
+
+
+    // Filter Status Event
+
+    const statusFilter = document.getElementById("statusFilter");
+
+    if (statusFilter) {
+
+        statusFilter.addEventListener("change", function() {
+
+            searchInvoices();
+
+        });
+
+    }
+
+
+    // From Date Event
+
+    const fromDate = document.getElementById("fromDate");
+
+    if (fromDate) {
+
+        fromDate.addEventListener("change", function() {
+
+            searchInvoices();
+
+        });
+
+    }
+
+
+    // To Date Event
+
+    const toDate = document.getElementById("toDate");
+
+    if (toDate) {
+
+        toDate.addEventListener("change", function() {
+
+            searchInvoices();
+
+        });
+
+    }
+
+
+    // Create Invoice Button
+
+    const addInvoiceBtn = document.getElementById("addInvoiceBtn");
+
+    if (addInvoiceBtn) {
+
+        addInvoiceBtn.addEventListener("click", function() {
+
+            window.location.href = "create-invoice.html";
+
+        });
+
+    }
+
+
+    // Load Invoices
+
+    await getInvoices();
 
 }
 
 
-// Filter Status Event
+// Run Invoice Management
 
-const statusFilter = document.getElementById("statusFilter");
-
-if (statusFilter) {
-
-    statusFilter.addEventListener("change", function() {
-
-        searchInvoices();
-
-    });
-
-}
+initializeInvoicePage();
 
 
-// From Date Event
-
-const fromDate = document.getElementById("fromDate");
-
-if (fromDate) {
-
-    fromDate.addEventListener("change", function() {
-
-        searchInvoices();
-
-    });
-
-}
-
-
-// To Date Event
-
-const toDate = document.getElementById("toDate");
-
-if (toDate) {
-
-    toDate.addEventListener("change", function() {
-
-        searchInvoices();
-
-    });
-
-}
-
-
-// Create Invoice Button
-
-const addInvoiceBtn = document.getElementById("addInvoiceBtn");
-
-if (addInvoiceBtn) {
-
-    addInvoiceBtn.addEventListener("click", function() {
-
-        window.location.href = "create-invoice.html";
-
-    });
-
-}
-
-
-// Run Invoice List
-
-getInvoices();
+// ==========================================
+// END INVOICE MANAGEMENT
+// ==========================================
