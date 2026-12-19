@@ -4,73 +4,138 @@
  // ADMIN PAGE SECURITY GUARD
  // ==========================================
 
-async function checkPageAccess() {
 
-    try {
+ // ==========================================
+ // SECTION 1: LOGOUT MANAGEMENT
+ // ==========================================
 
-        // Check Login Session
+ (function initializeLogout() {
 
-        const {
-            data: { session },
-            error
-        } = await supabaseClient.auth.getSession();
+     const button = document.getElementById("logoutBtn");
 
+     if (!button) {
+         return;
+     }
 
-        if (error || !session) {
+     // Prevent Duplicate Event Listener
 
-            window.location.replace("login.html");
+     if (button.dataset.logoutBound === "true") {
+         return;
+     }
 
-            return false;
-
-        }
-
-
-        // Check Admin Permission
-
-        const {
-            data: isAdmin,
-            error: adminError
-        } = await supabaseClient.rpc("is_app_admin");
+     button.dataset.logoutBound = "true";
 
 
-        if (adminError || !isAdmin) {
+     // Logout Button Event
 
-            await supabaseClient.auth.signOut({
-                scope: "local"
-            });
+     button.addEventListener("click", async function() {
 
-            alert("Access Denied! Admin Only.");
+         button.disabled = true;
 
-            window.location.replace("login.html");
+         button.textContent = "Logging Out...";
 
-            return false;
+         try {
 
-        }
+             const { error } = await supabaseClient.auth.signOut({
+                 scope: "global"
+             });
+
+             if (error) {
+                 throw error;
+             }
+
+             window.location.replace("login.html");
+
+         } catch (error) {
+
+             console.error("Logout Error:", error);
+
+             alert("Logout Failed: " + error.message);
+
+             button.disabled = false;
+
+             button.textContent = "Logout";
+
+         }
+
+     });
+
+ })();
 
 
-        console.log("Admin Page Access Granted");
+ // ==========================================
+ // SECTION 2: CHECK ADMIN PAGE ACCESS
+ // ==========================================
 
-        return true;
+ async function checkPageAccess() {
 
+     try {
 
-    } catch (error) {
+         // Check Login Session
 
-        console.error("Page Security Error:", error);
-
-        window.location.replace("login.html");
-
-        return false;
-
-    }
-
-}
+         const {
+             data: { session },
+             error
+         } = await supabaseClient.auth.getSession();
 
 
-// Start Security Check
+         if (error || !session) {
 
-window.pageAccessPromise = checkPageAccess();
+             window.location.replace("login.html");
+
+             return false;
+
+         }
 
 
-// ==========================================
-// END SECURITY GUARD
-// ==========================================
+         // Check Admin Permission
+
+         const {
+             data: isAdmin,
+             error: adminError
+         } = await supabaseClient.rpc("is_app_admin");
+
+
+         if (adminError || !isAdmin) {
+
+             await supabaseClient.auth.signOut({
+                 scope: "global"
+             });
+
+             alert("Access Denied! Admin Only.");
+
+             window.location.replace("login.html");
+
+             return false;
+
+         }
+
+
+         console.log("Admin Page Access Granted");
+
+         return true;
+
+
+     } catch (error) {
+
+         console.error("Page Security Error:", error);
+
+         window.location.replace("login.html");
+
+         return false;
+
+     }
+
+ }
+
+
+ // ==========================================
+ // SECTION 3: START SECURITY CHECK
+ // ==========================================
+
+ window.pageAccessPromise = checkPageAccess();
+
+
+ // ==========================================
+ // END ADMIN PAGE SECURITY GUARD
+ // ==========================================

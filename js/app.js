@@ -71,14 +71,29 @@ async function logoutUser() {
     }
 
 
-    // Destroy Global Session
+    try {
 
-    const { error } = await supabaseClient.auth.signOut({
-        scope: "global"
-    });
+        // Destroy Global Session
+
+        const { error } = await supabaseClient.auth.signOut({
+            scope: "global"
+        });
 
 
-    if (error) {
+        if (error) {
+
+            throw error;
+
+        }
+
+
+        // Redirect To Login Page
+
+        window.location.replace("login.html");
+
+    } catch (error) {
+
+        console.error("Logout Error:", error);
 
         alert("Logout Failed: " + error.message);
 
@@ -90,14 +105,7 @@ async function logoutUser() {
 
         }
 
-        return;
-
     }
-
-
-    // Redirect To Login Page
-
-    window.location.replace("login.html");
 
 }
 
@@ -105,13 +113,25 @@ async function logoutUser() {
 
 // Logout Button Event
 
-const logoutBtn = document.getElementById("logoutBtn");
+(function initializeDashboardLogout() {
 
-if (logoutBtn) {
+    const button = document.getElementById("logoutBtn");
 
-    logoutBtn.addEventListener("click", logoutUser);
+    if (!button) {
+        return;
+    }
 
-}
+    // Prevent Duplicate Event Listener
+
+    if (button.dataset.logoutBound === "true") {
+        return;
+    }
+
+    button.dataset.logoutBound = "true";
+
+    button.addEventListener("click", logoutUser);
+
+})();
 
 
 
