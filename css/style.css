@@ -1,3 +1,4 @@
+
 @import url("https://fonts.googleapis.com/css2?family=Inter:ital,opsz,wght@0,14..32,100..900;1,14..32,100..900&family=Ubuntu:ital,wght@0,300;0,400;0,500;0,700;1,300;1,400;1,500;1,700&display=swap");
 
 .Body {
@@ -6,6 +7,7 @@
     font-style: normal;
     font-size: 18px !important;
 }
+
 h1,
 h2,
 h3,
@@ -15,9 +17,11 @@ h6 {
     font-family: "Ubuntu", sans-serif;
     font-weight: 600;
 }
+
 th {
     font-family: "Ubuntu", sans-serif !important;
 }
+
 td {
     font-family: "Inter", sans-serif !important;
 }
@@ -91,6 +95,7 @@ footer p a {
     padding: 20px 20px;
     border-radius: 10px;
 }
+
 .count-card .count-img {
     width: 60px;
     height: 60px;
@@ -101,6 +106,7 @@ footer p a {
     width: 100%;
     height: 100%;
 }
+
 .count-card h2 {
     font-size: 20px;
     font-weight: 700;
@@ -329,6 +335,7 @@ footer p a {
     font-size: 26px;
     color: #3f51b5;
 }
+
 form#companySettingsForm {
     background: #fff;
     padding: 30px;
@@ -407,10 +414,12 @@ form#companySettingsForm {
     border-radius: 7px;
     font-size: 16px;
 }
+
 .btn {
     border-radius: 5px;
     padding: 8px 15px;
 }
+
 .btn-primary {
     background: #3f51b5;
     border: solid 1px #3f51b5;
@@ -425,7 +434,7 @@ form#companySettingsForm {
     font-size: inherit;
 }
 
-/* 
+/*
 .sidebar {
     position: fixed;
     left: 0;
@@ -449,7 +458,7 @@ html, body {
     padding: 0;
     overflow-x: hidden;
 }
- 
+
 .main-body {
     margin-left: 300px;
     width: calc(100% - 300px);
@@ -459,10 +468,249 @@ html, body {
 .main-body.expanded {
     margin-left: 0;
     width: 100%;
-} */
-
+}
+*/
 
 .height-auto {
     height: auto !important;
     overflow: inherit !important;
+}
+
+
+/* ==========================================
+   GLOBAL TOAST NOTIFICATION
+========================================== */
+
+.toast-container {
+    position: fixed;
+    top: 20px;
+    right: 20px;
+    z-index: 99999;
+    width: 350px;
+    max-width: calc(100% - 30px);
+    pointer-events: none;
+}
+
+.app-toast {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 15px 18px;
+    margin-bottom: 12px;
+    background: #fff;
+    border-radius: 8px;
+    box-shadow: 0 4px 18px rgba(0, 0, 0, 0.15);
+    border-left: 5px solid;
+    animation: toastSlideIn 0.3s ease;
+    pointer-events: auto;
+}
+
+.app-toast.success {
+    border-left-color: #198754;
+}
+
+.app-toast.error {
+    border-left-color: #dc3545;
+}
+
+.app-toast.warning {
+    border-left-color: #fd7e14;
+}
+
+.app-toast.info {
+    border-left-color: #0d6efd;
+}
+
+.app-toast-message {
+    flex: 1;
+    font-family: "Inter", sans-serif;
+    font-size: 14px;
+    font-weight: 600;
+    line-height: 1.5;
+    color: #333;
+    overflow-wrap: anywhere;
+}
+
+.app-toast-close {
+    border: none;
+    background: transparent;
+    font-size: 22px;
+    line-height: 1;
+    cursor: pointer;
+    color: #777;
+    padding: 0 3px;
+    flex-shrink: 0;
+}
+
+.app-toast-close:hover {
+    color: #000;
+}
+
+@keyframes toastSlideIn {
+    from {
+        opacity: 0;
+        transform: translateX(30px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateX(0);
+    }
+}
+
+@keyframes toastSlideOut {
+    from {
+        opacity: 1;
+        transform: translateX(0);
+    }
+
+    to {
+        opacity: 0;
+        transform: translateX(30px);
+    }
+}
+
+.app-toast.hide {
+    animation: toastSlideOut 0.3s ease forwards;
+}
+
+
+/* ==========================================
+   GLOBAL CONFIRMATION MODAL
+========================================== */
+
+.app-confirm-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 100000;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    background: rgba(0, 0, 0, 0.55);
+    animation: confirmFadeIn 0.2s ease;
+}
+
+.app-confirm-modal {
+    width: 100%;
+    max-width: 420px;
+    padding: 28px;
+    background: #fff;
+    border-radius: 14px;
+    box-shadow: 0 10px 40px rgba(0, 0, 0, 0.2);
+    animation: confirmScaleIn 0.2s ease;
+}
+
+.app-confirm-modal h3 {
+    margin: 0 0 12px;
+    color: #3f51b5;
+    font-size: 22px;
+    font-weight: 600;
+}
+
+.app-confirm-modal p {
+    margin: 0;
+    color: #555;
+    font-family: "Inter", sans-serif;
+    font-size: 15px;
+    line-height: 1.6;
+    overflow-wrap: anywhere;
+}
+
+.app-confirm-buttons {
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+    margin-top: 25px;
+}
+
+.app-confirm-cancel,
+.app-confirm-submit {
+    min-width: 90px;
+    padding: 9px 18px;
+    border: none;
+    border-radius: 6px;
+    font-family: "Inter", sans-serif;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.2s ease;
+}
+
+.app-confirm-cancel {
+    background: #e9ecef;
+    color: #333;
+}
+
+.app-confirm-cancel:hover {
+    background: #d6d8db;
+}
+
+.app-confirm-submit {
+    background: #3f51b5;
+    color: #fff;
+}
+
+.app-confirm-submit:hover {
+    background: #303f9f;
+}
+
+@keyframes confirmFadeIn {
+    from {
+        opacity: 0;
+    }
+
+    to {
+        opacity: 1;
+    }
+}
+
+@keyframes confirmScaleIn {
+    from {
+        opacity: 0;
+        transform: scale(0.95);
+    }
+
+    to {
+        opacity: 1;
+        transform: scale(1);
+    }
+}
+
+
+/* ==========================================
+   RESPONSIVE TOAST AND CONFIRMATION MODAL
+========================================== */
+
+@media (max-width: 576px) {
+
+    .toast-container {
+        top: 12px;
+        right: 12px;
+        left: 12px;
+        width: auto;
+        max-width: none;
+    }
+
+    .app-toast {
+        padding: 13px 15px;
+    }
+
+    .app-confirm-modal {
+        padding: 22px;
+        max-width: 100%;
+    }
+
+    .app-confirm-modal h3 {
+        font-size: 20px;
+    }
+
+    .app-confirm-buttons {
+        gap: 8px;
+    }
+
+    .app-confirm-cancel,
+    .app-confirm-submit {
+        flex: 1;
+    }
 }

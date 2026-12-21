@@ -353,14 +353,7 @@ async function saveInvoice() {
     if (!allowed) return;
 
 
-    const invoiceMessage = document.getElementById("invoiceMessage");
-
     const saveInvoiceBtn = document.getElementById("saveInvoiceBtn");
-
-
-    invoiceMessage.textContent = "";
-
-    invoiceMessage.className = "";
 
 
     const customerId = document.getElementById("customerSelect").value;
@@ -389,9 +382,10 @@ async function saveInvoice() {
 
     if (!customerId || !/^[0-9]+$/.test(customerId)) {
 
-        invoiceMessage.textContent = "Please Select Valid Customer.";
-
-        invoiceMessage.className = "text-danger";
+        window.showToast(
+            "Please Select Valid Customer.",
+            "error"
+        );
 
         return;
 
@@ -402,9 +396,10 @@ async function saveInvoice() {
 
     if (!invoiceNumber) {
 
-        invoiceMessage.textContent = "Invoice Number Is Required.";
-
-        invoiceMessage.className = "text-danger";
+        window.showToast(
+            "Invoice Number Is Required.",
+            "error"
+        );
 
         return;
 
@@ -415,10 +410,10 @@ async function saveInvoice() {
 
     if (!isValidInvoiceDate(invoiceDate)) {
 
-        invoiceMessage.textContent =
-            "Invoice Date must be 01-01-2026 or later.";
-
-        invoiceMessage.className = "text-danger";
+        window.showToast(
+            "Invoice Date must be 01-01-2026 or later.",
+            "error"
+        );
 
         return;
 
@@ -432,9 +427,10 @@ async function saveInvoice() {
 
     if (rows.length === 0) {
 
-        invoiceMessage.textContent = "Please Add At Least One Invoice Item.";
-
-        invoiceMessage.className = "text-danger";
+        window.showToast(
+            "Please Add At Least One Invoice Item.",
+            "error"
+        );
 
         return;
 
@@ -498,9 +494,10 @@ async function saveInvoice() {
 
     if (invalidItem) {
 
-        invoiceMessage.textContent = "Please Enter Valid Item Details.";
-
-        invoiceMessage.className = "text-danger";
+        window.showToast(
+            "Please Enter Valid Item Details.",
+            "error"
+        );
 
         return;
 
@@ -516,9 +513,10 @@ async function saveInvoice() {
         taxPercentage > 100
     ) {
 
-        invoiceMessage.textContent = "Invalid Tax Percentage.";
-
-        invoiceMessage.className = "text-danger";
+        window.showToast(
+            "Invalid Tax Percentage.",
+            "error"
+        );
 
         return;
 
@@ -535,9 +533,10 @@ async function saveInvoice() {
         advancePaid > grandTotal
     ) {
 
-        invoiceMessage.textContent = "Invalid Advance Payment Amount.";
-
-        invoiceMessage.className = "text-danger";
+        window.showToast(
+            "Invalid Advance Payment Amount.",
+            "error"
+        );
 
         return;
 
@@ -577,9 +576,10 @@ async function saveInvoice() {
         invoiceData.items.length === 0
     ) {
 
-        invoiceMessage.textContent = "Invalid Invoice Data.";
-
-        invoiceMessage.className = "text-danger";
+        window.showToast(
+            "Invalid Invoice Data.",
+            "error"
+        );
 
         return;
 
@@ -607,9 +607,10 @@ async function saveInvoice() {
 
             console.log(error.message);
 
-            invoiceMessage.textContent = error.message;
-
-            invoiceMessage.className = "text-danger";
+            window.showToast(
+                error.message,
+                "error"
+            );
 
 
             saveInvoiceBtn.disabled = false;
@@ -623,9 +624,10 @@ async function saveInvoice() {
 
         // Success Message
 
-        invoiceMessage.textContent = "Invoice Saved Successfully!";
-
-        invoiceMessage.className = "text-success";
+        window.showToast(
+            "Invoice Saved Successfully!",
+            "success"
+        );
 
         saveInvoiceBtn.textContent = "Invoice Saved";
 
@@ -634,9 +636,10 @@ async function saveInvoice() {
 
         console.log(error);
 
-        invoiceMessage.textContent = "Something Went Wrong. Please Try Again.";
-
-        invoiceMessage.className = "text-danger";
+        window.showToast(
+            "Something Went Wrong. Please Try Again.",
+            "error"
+        );
 
         saveInvoiceBtn.disabled = false;
 

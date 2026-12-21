@@ -15,6 +15,25 @@ let selectedPaymentItem = null;
 
 
 // ==========================================
+// GLOBAL TOAST HELPER
+// ==========================================
+
+function showPaymentToast(message, type = "info") {
+
+    if (typeof window.showToast === "function") {
+
+        window.showToast(message, type);
+
+    } else {
+
+        console.log("Toast Function Not Available:", message);
+
+    }
+
+}
+
+
+// ==========================================
 // INITIALIZE PAGE
 // ==========================================
 
@@ -45,7 +64,11 @@ document.addEventListener("DOMContentLoaded", async function () {
     } catch (error) {
 
         console.error("Distribution Payment Error:", error);
-        alert(error.message || "Unable to load payment page.");
+
+        showPaymentToast(
+            error.message || "Unable to load payment page.",
+            "error"
+        );
 
     }
 
@@ -641,7 +664,11 @@ async function saveDistributionPayment(event) {
 
     if (!selectedPaymentItem) {
 
-        alert("Please select a partner.");
+        showPaymentToast(
+            "Please select a partner.",
+            "warning"
+        );
+
         return;
 
     }
@@ -666,28 +693,44 @@ async function saveDistributionPayment(event) {
 
     if (!paymentType) {
 
-        alert("Please select Payment Type.");
+        showPaymentToast(
+            "Please select Payment Type.",
+            "warning"
+        );
+
         return;
 
     }
 
     if (!accountId) {
 
-        alert("Please select Partner Personal UPI Account.");
+        showPaymentToast(
+            "Please select Partner Personal UPI Account.",
+            "warning"
+        );
+
         return;
 
     }
 
     if (!paymentDate) {
 
-        alert("Please select payment date.");
+        showPaymentToast(
+            "Please select payment date.",
+            "warning"
+        );
+
         return;
 
     }
 
     if (!Number.isFinite(amount) || amount <= 0) {
 
-        alert("Please enter a valid payment amount.");
+        showPaymentToast(
+            "Please enter a valid payment amount.",
+            "warning"
+        );
+
         return;
 
     }
@@ -696,8 +739,9 @@ async function saveDistributionPayment(event) {
 
     if (amount > pending + 0.001) {
 
-        alert(
-            `Payment cannot exceed pending amount of ${formatPaymentCurrency(pending)}.`
+        showPaymentToast(
+            `Payment cannot exceed pending amount of ${formatPaymentCurrency(pending)}.`,
+            "warning"
         );
 
         return;
@@ -722,7 +766,11 @@ async function saveDistributionPayment(event) {
 
     if (!partnerAccount) {
 
-        alert("Invalid Personal UPI Account selected for this partner.");
+        showPaymentToast(
+            "Invalid Personal UPI Account selected for this partner.",
+            "warning"
+        );
+
         return;
 
     }
@@ -748,10 +796,12 @@ async function saveDistributionPayment(event) {
 
         if (error) throw error;
 
-        alert(
-            `${paymentType} payment saved successfully!\n\n` +
-            `Amount: ${formatPaymentCurrency(data.amount)}`
-        );
+        const successMessage =
+            `${paymentType} payment saved successfully! ` +
+            `Amount: ${formatPaymentCurrency(data.amount)}`;
+
+        sessionStorage.setItem("appToastMessage", successMessage);
+        sessionStorage.setItem("appToastType", "success");
 
         window.location.reload();
 
@@ -759,7 +809,10 @@ async function saveDistributionPayment(event) {
 
         console.error("Save Distribution Payment Error:", error);
 
-        alert(error.message || "Unable to save payment.");
+        showPaymentToast(
+            error.message || "Unable to save payment.",
+            "error"
+        );
 
     } finally {
 

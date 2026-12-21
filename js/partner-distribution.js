@@ -16,6 +16,25 @@ let allDistributionPartners = [];
 
 
 // ==========================================
+// GLOBAL TOAST HELPER
+// ==========================================
+
+function showDistributionToast(message, type = "info") {
+
+    if (typeof window.showToast === "function") {
+
+        window.showToast(message, type);
+
+    } else {
+
+        console.log("Toast Function Not Available:", message);
+
+    }
+
+}
+
+
+// ==========================================
 // INITIALIZE PAGE
 // ==========================================
 
@@ -39,7 +58,11 @@ document.addEventListener("DOMContentLoaded", async function () {
     } catch (error) {
 
         console.error("Distribution Module Error:", error);
-        alert(error.message || "Unable to load Distribution Module.");
+
+        showDistributionToast(
+            error.message || "Unable to load Distribution Module.",
+            "error"
+        );
 
     }
 
@@ -417,18 +440,36 @@ async function saveNewDistribution() {
     const notes = notesInput?.value.trim() || "";
 
     if (distributionPartners.length !== 3) {
-        alert("Exactly 3 active partners are required.");
+
+        showDistributionToast(
+            "Exactly 3 active partners are required.",
+            "warning"
+        );
+
         return;
+
     }
 
     if (!distributionDate) {
-        alert("Please select distribution date.");
+
+        showDistributionToast(
+            "Please select distribution date.",
+            "warning"
+        );
+
         return;
+
     }
 
     if (!Number.isFinite(totalAmount) || totalAmount <= 0) {
-        alert("Please enter a valid distribution amount.");
+
+        showDistributionToast(
+            "Please enter a valid distribution amount.",
+            "warning"
+        );
+
         return;
+
     }
 
     const accountSelections = [];
@@ -443,8 +484,9 @@ async function saveNewDistribution() {
 
         if (!accountId) {
 
-            alert(
-                `Please select Personal UPI Account for ${partner.full_name}.`
+            showDistributionToast(
+                `Please select Personal UPI Account for ${partner.full_name}.`,
+                "warning"
             );
 
             select?.focus();
@@ -467,8 +509,9 @@ async function saveNewDistribution() {
 
         if (!selectedAccount) {
 
-            alert(
-                `Invalid Personal UPI Account selected for ${partner.full_name}.`
+            showDistributionToast(
+                `Invalid Personal UPI Account selected for ${partner.full_name}.`,
+                "warning"
             );
 
             select?.focus();
@@ -484,14 +527,21 @@ async function saveNewDistribution() {
     }
 
     if (!distributionPreview) {
-        alert("Please wait for Distribution Preview.");
+
+        showDistributionToast(
+            "Please wait for Distribution Preview.",
+            "warning"
+        );
+
         return;
+
     }
 
     if (Number(distributionPreview.unallocated_amount || 0) > 0) {
 
-        alert(
-            "Insufficient available reimbursement and profit for this distribution amount."
+        showDistributionToast(
+            "Insufficient available reimbursement and profit for this distribution amount.",
+            "warning"
         );
 
         return;
@@ -515,12 +565,14 @@ async function saveNewDistribution() {
 
         if (error) throw error;
 
-        alert(
-            `Distribution saved successfully!\n\n` +
-            `Total: ${formatDistributionCurrency(data.total_amount)}\n` +
-            `Reimbursement: ${formatDistributionCurrency(data.total_reimbursement)}\n` +
-            `Profit Share: ${formatDistributionCurrency(data.total_profit_share)}`
-        );
+        const successMessage =
+            `Distribution saved successfully! ` +
+            `Total: ${formatDistributionCurrency(data.total_amount)} | ` +
+            `Reimbursement: ${formatDistributionCurrency(data.total_reimbursement)} | ` +
+            `Profit Share: ${formatDistributionCurrency(data.total_profit_share)}`;
+
+        sessionStorage.setItem("appToastMessage", successMessage);
+        sessionStorage.setItem("appToastType", "success");
 
         window.location.href = "partner-distribution.html";
 
@@ -528,7 +580,10 @@ async function saveNewDistribution() {
 
         console.error("Save Distribution Error:", error);
 
-        alert(error.message || "Unable to save distribution.");
+        showDistributionToast(
+            error.message || "Unable to save distribution.",
+            "error"
+        );
 
     } finally {
 
@@ -769,8 +824,9 @@ function displayDistributionHistory(distributions) {
 
                 <td>
                     <button
+                        type="button"
                         class="btn btn-sm btn-danger"
-                        onclick="deleteDistribution(${distribution.id})">
+                        onclick="deleteDistribution(${Number(distribution.id)})">
                         Delete
                     </button>
                 </td>
@@ -879,8 +935,21 @@ function applyDistributionFilters() {
 
 async function deleteDistribution(id) {
 
-    const confirmed = confirm(
-        "Are you sure you want to delete this distribution and its payment records?"
+    if (typeof window.showConfirm !== "function") {
+
+        showDistributionToast(
+            "Confirmation system is not available. Please reload the page.",
+            "error"
+        );
+
+        return;
+
+    }
+
+    const confirmed = await window.showConfirm(
+        "Are you sure you want to delete this distribution and its payment records?",
+        "Delete Distribution",
+        "Delete"
     );
 
     if (!confirmed) return;
@@ -894,7 +963,10 @@ async function deleteDistribution(id) {
 
         if (error) throw error;
 
-        alert("Distribution deleted successfully.");
+        showDistributionToast(
+            "Distribution deleted successfully.",
+            "success"
+        );
 
         await loadDistributionHistory();
 
@@ -902,7 +974,10 @@ async function deleteDistribution(id) {
 
         console.error("Delete Distribution Error:", error);
 
-        alert(error.message || "Unable to delete distribution.");
+        showDistributionToast(
+            error.message || "Unable to delete distribution.",
+            "error"
+        );
 
     }
 

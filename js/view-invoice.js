@@ -173,19 +173,23 @@ const invoiceId = urlParams.get("id");
 
 
 // ==========================================
-// DISPLAY MESSAGE
+// DISPLAY MESSAGE - GLOBAL TOAST
 // ==========================================
 
 function showMessage(message, type = "success") {
 
-    const invoiceMessage = document.getElementById("invoiceMessage");
+    if (typeof window.showToast === "function") {
 
-    if (!invoiceMessage) return;
+        window.showToast(
+            message,
+            type === "error" ? "error" : type
+        );
 
-    invoiceMessage.textContent = message;
+        return;
 
-    invoiceMessage.className = "mt-3 " +
-        (type === "error" ? "text-danger" : "text-success");
+    }
+
+    console.log(message);
 
 }
 
@@ -882,13 +886,7 @@ function generateInvoicePDF() {
             item.item_date || "N/A",
             item.item_description || "N/A",
             item.quantity || 1,
-
-            // Rs. Removed from Rate
-
             formatAmountWithoutRs(item.rate),
-
-            // Rs. Removed from Amount
-
             formatAmountWithoutRs(item.amount)
         ];
 
@@ -1083,8 +1081,6 @@ function generateInvoicePDF() {
     // ======================================
     // FOOTER
     // ======================================
-
-    // 8 mm gap below Payment History Table
 
     let finalY = currentPayments.length > 0
         ? doc.lastAutoTable.finalY + 8
@@ -1321,7 +1317,7 @@ async function shareInvoicePDF() {
 
         if (error.name === "AbortError") {
 
-            showMessage("PDF Sharing Cancelled.", "error");
+            showMessage("PDF Sharing Cancelled.", "warning");
 
         } else {
 

@@ -8,8 +8,6 @@
 // SECTION 1: ADMIN AUTHENTICATION
 // ==========================================
 
-// Check Admin Access
-
 async function checkAdminAccess() {
 
     const { data: { session }, error } =
@@ -35,7 +33,12 @@ async function checkAdminAccess() {
             scope: "global"
         });
 
-        alert("Access Denied! Admin Only.");
+        sessionStorage.setItem(
+            "appToastMessage",
+            "Access Denied! Admin Only."
+        );
+
+        sessionStorage.setItem("appToastType", "error");
 
         window.location.replace("login.html");
 
@@ -53,12 +56,301 @@ async function checkAdminAccess() {
 
 
 // ==========================================
-// SECTION 2: LOGOUT MANAGEMENT
+// SECTION 2: GLOBAL TOAST NOTIFICATION
 // ==========================================
 
-// Logout Function
+window.showToast = function(message, type = "info") {
+
+    let toastContainer = document.querySelector(".toast-container");
+
+    if (!toastContainer) {
+
+        toastContainer = document.createElement("div");
+
+        toastContainer.className = "toast-container";
+
+        document.body.appendChild(toastContainer);
+
+    }
+
+
+    const allowedTypes = [
+        "success",
+        "error",
+        "warning",
+        "info"
+    ];
+
+    if (!allowedTypes.includes(type)) {
+
+        type = "info";
+
+    }
+
+
+    const toast = document.createElement("div");
+
+    toast.className = `app-toast ${type}`;
+
+
+    const toastMessage = document.createElement("div");
+
+    toastMessage.className = "app-toast-message";
+
+    toastMessage.textContent = message;
+
+
+    const closeButton = document.createElement("button");
+
+    closeButton.className = "app-toast-close";
+
+    closeButton.type = "button";
+
+    closeButton.textContent = "×";
+
+    closeButton.setAttribute(
+        "aria-label",
+        "Close notification"
+    );
+
+
+    toast.appendChild(toastMessage);
+
+    toast.appendChild(closeButton);
+
+    toastContainer.appendChild(toast);
+
+
+    let toastRemoved = false;
+
+    function removeToast() {
+
+        if (toastRemoved || !toast.parentElement) return;
+
+        toastRemoved = true;
+
+        toast.classList.add("hide");
+
+        setTimeout(function() {
+
+            toast.remove();
+
+            if (
+                toastContainer &&
+                toastContainer.children.length === 0
+            ) {
+
+                toastContainer.remove();
+
+            }
+
+        }, 300);
+
+    }
+
+
+    closeButton.addEventListener("click", removeToast);
+
+    setTimeout(removeToast, 4000);
+
+};
+
+
+
+// ==========================================
+// SECTION 3: GLOBAL CUSTOM CONFIRMATION MODAL
+// ==========================================
+
+window.showConfirm = function(
+    message,
+    title = "Confirmation",
+    confirmText = "Confirm"
+) {
+
+    return new Promise(function(resolve) {
+
+        // Prevent Multiple Modals
+
+        const existingModal = document.querySelector(
+            ".app-confirm-overlay"
+        );
+
+        if (existingModal) {
+
+            resolve(false);
+
+            return;
+
+        }
+
+
+        // Create Overlay
+
+        const overlay = document.createElement("div");
+
+        overlay.className = "app-confirm-overlay";
+
+
+        // Create Modal
+
+        const modal = document.createElement("div");
+
+        modal.className = "app-confirm-modal";
+
+
+        // Modal Title
+
+        const heading = document.createElement("h3");
+
+        heading.textContent = title;
+
+
+        // Modal Message
+
+        const description = document.createElement("p");
+
+        description.textContent = message;
+
+
+        // Buttons Container
+
+        const buttons = document.createElement("div");
+
+        buttons.className = "app-confirm-buttons";
+
+
+        // Cancel Button
+
+        const cancelButton = document.createElement("button");
+
+        cancelButton.type = "button";
+
+        cancelButton.className = "app-confirm-cancel";
+
+        cancelButton.textContent = "Cancel";
+
+
+        // Confirm Button
+
+        const confirmButton = document.createElement("button");
+
+        confirmButton.type = "button";
+
+        confirmButton.className = "app-confirm-submit";
+
+        confirmButton.textContent = confirmText;
+
+
+        // Append Elements
+
+        buttons.appendChild(cancelButton);
+
+        buttons.appendChild(confirmButton);
+
+        modal.appendChild(heading);
+
+        modal.appendChild(description);
+
+        modal.appendChild(buttons);
+
+        overlay.appendChild(modal);
+
+        document.body.appendChild(overlay);
+
+
+        let completed = false;
+
+
+        // Close Modal
+
+        function closeModal(result) {
+
+            if (completed) return;
+
+            completed = true;
+
+            document.removeEventListener(
+                "keydown",
+                handleEscape
+            );
+
+            overlay.remove();
+
+            resolve(result);
+
+        }
+
+
+        // Cancel Event
+
+        cancelButton.addEventListener("click", function() {
+
+            closeModal(false);
+
+        });
+
+
+        // Confirm Event
+
+        confirmButton.addEventListener("click", function() {
+
+            closeModal(true);
+
+        });
+
+
+        // Outside Click
+
+        overlay.addEventListener("click", function(event) {
+
+            if (event.target === overlay) {
+
+                closeModal(false);
+
+            }
+
+        });
+
+
+        // Escape Key
+
+        function handleEscape(event) {
+
+            if (event.key === "Escape") {
+
+                closeModal(false);
+
+            }
+
+        }
+
+        document.addEventListener("keydown", handleEscape);
+
+
+        // Focus Confirm Button
+
+        confirmButton.focus();
+
+    });
+
+};
+
+
+
+// ==========================================
+// SECTION 4: LOGOUT MANAGEMENT
+// ==========================================
 
 async function logoutUser() {
+
+    const confirmed = await window.showConfirm(
+        "Are you sure you want to logout?",
+        "Logout Confirmation",
+        "Logout"
+    );
+
+    if (!confirmed) return;
+
 
     const logoutBtn = document.getElementById("logoutBtn");
 
@@ -73,8 +365,6 @@ async function logoutUser() {
 
     try {
 
-        // Destroy Global Session
-
         const { error } = await supabaseClient.auth.signOut({
             scope: "global"
         });
@@ -87,15 +377,17 @@ async function logoutUser() {
         }
 
 
-        // Redirect To Login Page
-
         window.location.replace("login.html");
 
     } catch (error) {
 
         console.error("Logout Error:", error);
 
-        alert("Logout Failed: " + error.message);
+        window.showToast(
+            "Logout Failed: " + error.message,
+            "error"
+        );
+
 
         if (logoutBtn) {
 
@@ -117,15 +409,10 @@ async function logoutUser() {
 
     const button = document.getElementById("logoutBtn");
 
-    if (!button) {
-        return;
-    }
+    if (!button) return;
 
-    // Prevent Duplicate Event Listener
 
-    if (button.dataset.logoutBound === "true") {
-        return;
-    }
+    if (button.dataset.logoutBound === "true") return;
 
     button.dataset.logoutBound = "true";
 
@@ -136,7 +423,7 @@ async function logoutUser() {
 
 
 // ==========================================
-// SECTION 3: COMMON HELPER FUNCTIONS
+// SECTION 5: COMMON HELPER FUNCTIONS
 // ==========================================
 
 
@@ -170,10 +457,8 @@ function formatDateForDatabase(date) {
 
 
 // ==========================================
-// SECTION 4: USER WELCOME MESSAGE
+// SECTION 6: USER WELCOME MESSAGE
 // ==========================================
-
-// Load Logged In User Full Name
 
 async function loadWelcomeUser() {
 
@@ -197,12 +482,7 @@ async function loadWelcomeUser() {
     }
 
 
-    // Get Full Name From Supabase User Metadata
-
     const fullName = user.user_metadata?.full_name;
-
-
-    // Display Full Name
 
     welcomeUserName.textContent = fullName || "Admin";
 
@@ -211,7 +491,7 @@ async function loadWelcomeUser() {
 
 
 // ==========================================
-// SECTION 5: DASHBOARD COUNT CARDS
+// SECTION 7: DASHBOARD COUNT CARDS
 // ==========================================
 
 
@@ -360,11 +640,8 @@ async function getPendingAmount() {
 
 
 // ==========================================
-// SECTION 6: MONTHLY SUMMARY
+// SECTION 8: MONTHLY SUMMARY
 // ==========================================
-
-
-// Get Current Month Date Range
 
 function getCurrentMonthDateRange() {
 
@@ -505,7 +782,7 @@ async function getThisMonthSummary() {
 
 
 // ==========================================
-// SECTION 7: DASHBOARD HELPER FUNCTIONS
+// SECTION 9: DASHBOARD HELPER FUNCTIONS
 // ==========================================
 
 
@@ -595,27 +872,18 @@ function showDashboardEmptyMessage(container, message) {
 
 
 // ==========================================
-// SECTION 8: OVERDUE INVOICES
+// SECTION 10: OVERDUE INVOICES
 // ==========================================
-
-
-// Get Overdue Invoices
 
 async function getOverdueInvoices() {
 
     const overdueInvoices = document.getElementById("overdueInvoices");
 
-    if (!overdueInvoices) {
-
-        return;
-
-    }
+    if (!overdueInvoices) return;
 
 
     overdueInvoices.innerHTML = "";
 
-
-    // Calculate 7 Days Before Today
 
     const today = new Date();
 
@@ -629,8 +897,6 @@ async function getOverdueInvoices() {
     const cutoffDateString = formatDateForDatabase(cutoffDate);
 
 
-
-    // Get Unpaid Invoices Older Than 7 Days
 
     const { data, error } = await supabaseClient
         .from("invoices")
@@ -678,12 +944,8 @@ async function getOverdueInvoices() {
 
 
 
-    // Display Overdue Invoices
-
     data.forEach(function(invoice) {
 
-
-        // Calculate Days Overdue
 
         const invoiceDateParts = invoice.invoice_date.split("-");
 
@@ -709,8 +971,6 @@ async function getOverdueInvoices() {
         const daysOverdue = totalDays - 7;
 
 
-
-        // Create Invoice Card
 
         const { card, body } = createDashboardCard();
 
@@ -780,28 +1040,19 @@ async function getOverdueInvoices() {
 
 
 // ==========================================
-// SECTION 9: TOP CUSTOMERS
+// SECTION 11: TOP CUSTOMERS
 // ==========================================
-
-
-// Get Top 5 Customers
 
 async function getTopCustomers() {
 
     const topCustomers = document.getElementById("topCustomers");
 
-    if (!topCustomers) {
-
-        return;
-
-    }
+    if (!topCustomers) return;
 
 
     topCustomers.innerHTML = "";
 
 
-
-    // Get All Invoice Records
 
     const { data, error } = await supabaseClient
         .from("invoices")
@@ -841,8 +1092,6 @@ async function getTopCustomers() {
 
 
 
-    // Group Invoices By Customer
-
     const customerSummary = {};
 
 
@@ -853,11 +1102,7 @@ async function getTopCustomers() {
         const customerName = invoice.customers?.customer_name;
 
 
-        if (!customerId || !customerName) {
-
-            return;
-
-        }
+        if (!customerId || !customerName) return;
 
 
         if (!customerSummary[customerId]) {
@@ -884,8 +1129,6 @@ async function getTopCustomers() {
 
 
 
-    // Sort Customers By Total Invoice Amount
-
     const customerList = Object.values(customerSummary);
 
     customerList.sort(function(a, b) {
@@ -895,8 +1138,6 @@ async function getTopCustomers() {
     });
 
 
-
-    // Get Top 5 Customers
 
     const topFiveCustomers = customerList.slice(0, 5);
 
@@ -913,8 +1154,6 @@ async function getTopCustomers() {
     }
 
 
-
-    // Display Top 5 Customer Cards
 
     topFiveCustomers.forEach(function(customer) {
 
@@ -963,28 +1202,19 @@ async function getTopCustomers() {
 
 
 // ==========================================
-// SECTION 10: RECENT INVOICES
+// SECTION 12: RECENT INVOICES
 // ==========================================
-
-
-// Get Recent Invoices
 
 async function getRecentInvoices() {
 
     const recentInvoices = document.getElementById("recentInvoices");
 
-    if (!recentInvoices) {
-
-        return;
-
-    }
+    if (!recentInvoices) return;
 
 
     recentInvoices.innerHTML = "";
 
 
-
-    // Fetch Recent Invoices
 
     const { data, error } = await supabaseClient
         .from("invoices")
@@ -1029,8 +1259,6 @@ async function getRecentInvoices() {
     }
 
 
-
-    // Display Recent Invoice Cards
 
     data.forEach(function(invoice) {
 
@@ -1142,24 +1370,15 @@ async function getRecentInvoices() {
 
 
 // ==========================================
-// SECTION 11: DASHBOARD INITIALIZATION
+// SECTION 13: DASHBOARD INITIALIZATION
 // ==========================================
-
-
-// Load Dashboard
 
 async function loadDashboard() {
 
     const hasDashboard = document.getElementById("totalInvoices");
 
-    if (!hasDashboard) {
+    if (!hasDashboard) return;
 
-        return;
-
-    }
-
-
-    // Load Dashboard Data
 
     await getTotalInvoices();
 
@@ -1182,31 +1401,42 @@ async function loadDashboard() {
 
 
 // ==========================================
-// SECTION 12: APPLICATION INITIALIZATION
+// SECTION 14: APPLICATION INITIALIZATION
 // ==========================================
-
-
-// Run Security Check First
 
 async function initializeApp() {
 
-    // Check Admin Access
+    // Login Page Should Not Run Admin Authentication
+
+    const isLoginPage =
+        window.location.pathname.endsWith("/login.html") ||
+        window.location.pathname.endsWith("login.html");
+
+    if (isLoginPage) return;
+
+
+    // Pages Without Dashboard Or Admin Protection
+    // Still Have Access To Global Toast And Modal
+
+    const hasDashboard =
+        document.getElementById("totalInvoices");
+
+    const hasAdminPage =
+        document.getElementById("companySettingsForm") ||
+        document.getElementById("customerTableBody") ||
+        document.getElementById("invoiceTableBody") ||
+        document.getElementById("createInvoiceForm") ||
+        document.getElementById("viewInvoiceDetails");
+
+    if (!hasDashboard && !hasAdminPage) return;
+
 
     const isAdmin = await checkAdminAccess();
 
-    if (!isAdmin) {
+    if (!isAdmin) return;
 
-        return;
-
-    }
-
-
-    // Load Logged In Admin Full Name
 
     await loadWelcomeUser();
-
-
-    // Load Dashboard
 
     await loadDashboard();
 
@@ -1214,7 +1444,33 @@ async function initializeApp() {
 
 
 
-// Start Application
+// ==========================================
+// GLOBAL TOAST MESSAGE FROM REDIRECT
+// ==========================================
+
+(function showRedirectToast() {
+
+    const message = sessionStorage.getItem("appToastMessage");
+
+    const type = sessionStorage.getItem("appToastType") || "info";
+
+    if (!message) return;
+
+
+    sessionStorage.removeItem("appToastMessage");
+
+    sessionStorage.removeItem("appToastType");
+
+
+    window.showToast(message, type);
+
+})();
+
+
+
+// ==========================================
+// START APPLICATION
+// ==========================================
 
 initializeApp();
 

@@ -16,6 +16,25 @@ let allPartnerExpenses = [];
 
 
 // ==========================================
+// TOAST HELPER
+// ==========================================
+
+function showExpenseToast(message, type = "info") {
+
+    if (typeof window.showToast === "function") {
+
+        window.showToast(message, type);
+
+    } else {
+
+        console.log("Expense Message:", message);
+
+    }
+
+}
+
+
+// ==========================================
 // INITIALIZE PAGE
 // ==========================================
 
@@ -44,7 +63,10 @@ document.addEventListener("DOMContentLoaded", async function () {
 
         console.error("Expense Initialization Error:", error);
 
-        alert("Unable to initialize Expense Management.");
+        showExpenseToast(
+            "Unable to initialize Expense Management.",
+            "error"
+        );
 
     }
 
@@ -122,7 +144,7 @@ async function loadExpenseAccounts() {
 
     if (error) throw error;
 
-    // Keep all accounts for historical records.
+    // Keep all active accounts for historical records.
     expenseAccounts = data || [];
 
 }
@@ -351,7 +373,10 @@ async function savePartnerExpense(event) {
         !paymentSource
     ) {
 
-        alert("Please fill all required fields correctly.");
+        showExpenseToast(
+            "Please fill all required fields correctly.",
+            "warning"
+        );
 
         return;
 
@@ -360,7 +385,10 @@ async function savePartnerExpense(event) {
 
     if (!["Personal", "Business"].includes(paymentSource)) {
 
-        alert("Please select a valid Payment Source.");
+        showExpenseToast(
+            "Please select a valid Payment Source.",
+            "warning"
+        );
 
         return;
 
@@ -377,7 +405,10 @@ async function savePartnerExpense(event) {
 
     if (!selectedPartner) {
 
-        alert("Invalid Partner selected.");
+        showExpenseToast(
+            "Invalid Partner selected.",
+            "warning"
+        );
 
         return;
 
@@ -388,7 +419,10 @@ async function savePartnerExpense(event) {
 
     if (paymentSource === "Business" && !accountId) {
 
-        alert("Please select UPI Account.");
+        showExpenseToast(
+            "Please select UPI Account.",
+            "warning"
+        );
 
         return;
 
@@ -402,7 +436,10 @@ async function savePartnerExpense(event) {
         !["pending", "paid"].includes(reimbursementStatus)
     ) {
 
-        alert("Please select Reimbursement Status.");
+        showExpenseToast(
+            "Please select Reimbursement Status.",
+            "warning"
+        );
 
         return;
 
@@ -422,7 +459,10 @@ async function savePartnerExpense(event) {
 
         if (!selectedAccount) {
 
-            alert("Please select a valid UPI Account for this Partner.");
+            showExpenseToast(
+                "Please select a valid UPI Account for this Partner.",
+                "warning"
+            );
 
             return;
 
@@ -486,7 +526,18 @@ async function savePartnerExpense(event) {
         if (error) throw error;
 
 
-        alert("Expense Saved Successfully!");
+        // Store Success Toast Before Redirect
+
+        sessionStorage.setItem(
+            "appToastMessage",
+            "Expense Saved Successfully!"
+        );
+
+        sessionStorage.setItem(
+            "appToastType",
+            "success"
+        );
+
 
         window.location.href = "partner-expenses.html";
 
@@ -495,7 +546,10 @@ async function savePartnerExpense(event) {
 
         console.error("Save Expense Error:", error);
 
-        alert("Error Saving Expense: " + error.message);
+        showExpenseToast(
+            "Error Saving Expense: " + error.message,
+            "error"
+        );
 
         if (saveButton) {
 
@@ -582,6 +636,11 @@ async function loadExpenseHistory() {
                 </td>
             </tr>
         `;
+
+        showExpenseToast(
+            "Unable to Load Expenses.",
+            "error"
+        );
 
     }
 
@@ -788,8 +847,9 @@ function renderExpenseHistory(expenses) {
 
                 <td>
                     <button
+                        type="button"
                         class="btn btn-sm btn-danger"
-                        onclick="deletePartnerExpense(${expense.id})">
+                        onclick="deletePartnerExpense(${Number(expense.id)})">
                         Delete
                     </button>
                 </td>
@@ -809,8 +869,22 @@ function renderExpenseHistory(expenses) {
 
 async function deletePartnerExpense(id) {
 
-    const confirmed = confirm(
-        "Are you sure you want to delete this expense?"
+    if (typeof window.showConfirm !== "function") {
+
+        showExpenseToast(
+            "Confirmation system is not available. Please reload the page.",
+            "error"
+        );
+
+        return;
+
+    }
+
+
+    const confirmed = await window.showConfirm(
+        "Are you sure you want to delete this expense?",
+        "Delete Expense",
+        "Delete"
     );
 
     if (!confirmed) return;
@@ -827,7 +901,10 @@ async function deletePartnerExpense(id) {
         if (error) throw error;
 
 
-        alert("Expense Deleted Successfully!");
+        showExpenseToast(
+            "Expense Deleted Successfully!",
+            "success"
+        );
 
         await loadExpenseHistory();
 
@@ -836,7 +913,10 @@ async function deletePartnerExpense(id) {
 
         console.error("Delete Expense Error:", error);
 
-        alert("Unable to Delete Expense: " + error.message);
+        showExpenseToast(
+            "Unable to Delete Expense: " + error.message,
+            "error"
+        );
 
     }
 
@@ -910,3 +990,8 @@ function escapeExpenseHTML(value) {
     });
 
 }
+
+
+// ==========================================
+// END PARTNER EXPENSE MODULE
+// ==========================================

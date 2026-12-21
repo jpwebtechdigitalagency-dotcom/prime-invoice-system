@@ -727,15 +727,18 @@ function setElementText(id, value) {
 
 function showDashboardError() {
 
-    const summaryList = document.getElementById(
-        "partnerProfitSummaryList"
-    );
+    if (typeof window.showToast === "function") {
 
+        window.showToast(
+            "Unable to load partner profit summary.",
+            "error"
+        );
 
-    if (summaryList) {
+    } else {
 
-        summaryList.textContent =
-            "Unable to load partner profit summary.";
+        console.error(
+            "Unable to load partner profit summary."
+        );
 
     }
 

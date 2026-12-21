@@ -15,7 +15,26 @@ let incomeRecords = [];
 
 
 // ==========================================
-// SECTION 2: INITIALIZE PAGE
+// SECTION 2: TOAST HELPER
+// ==========================================
+
+function showIncomeToast(message, type = "info") {
+
+    if (typeof window.showToast === "function") {
+
+        window.showToast(message, type);
+
+    } else {
+
+        console.log("Income Message:", message);
+
+    }
+
+}
+
+
+// ==========================================
+// SECTION 3: INITIALIZE PAGE
 // ==========================================
 
 document.addEventListener("DOMContentLoaded", async function () {
@@ -32,6 +51,7 @@ document.addEventListener("DOMContentLoaded", async function () {
         await loadIncomeAccounts();
 
         // Add Income Page
+
         if (document.getElementById("incomeForm")) {
 
             initializeIncomeForm();
@@ -39,6 +59,7 @@ document.addEventListener("DOMContentLoaded", async function () {
         }
 
         // Income History Page
+
         if (document.getElementById("incomeTableBody")) {
 
             initializeIncomeHistory();
@@ -51,7 +72,10 @@ document.addEventListener("DOMContentLoaded", async function () {
 
         console.error("Partner Income Initialization Error:", error);
 
-        alert("Unable to initialize Income Management.");
+        showIncomeToast(
+            "Unable to initialize Income Management.",
+            "error"
+        );
 
     }
 
@@ -59,7 +83,7 @@ document.addEventListener("DOMContentLoaded", async function () {
 
 
 // ==========================================
-// SECTION 3: LOAD PARTNERS
+// SECTION 4: LOAD PARTNERS
 // ==========================================
 
 async function loadIncomePartners() {
@@ -138,7 +162,7 @@ async function loadIncomePartners() {
 
 
 // ==========================================
-// SECTION 4: LOAD ALL PARTNER ACCOUNTS
+// SECTION 5: LOAD ALL PARTNER ACCOUNTS
 // ==========================================
 
 async function loadIncomeAccounts() {
@@ -175,7 +199,7 @@ async function loadIncomeAccounts() {
 
 
 // ==========================================
-// SECTION 5: INITIALIZE INCOME FORM
+// SECTION 6: INITIALIZE INCOME FORM
 // ==========================================
 
 function initializeIncomeForm() {
@@ -256,7 +280,7 @@ function initializeIncomeForm() {
 
 
 // ==========================================
-// SECTION 6: LOAD UPI ACCOUNTS BY PARTNER
+// SECTION 7: LOAD UPI ACCOUNTS BY PARTNER
 // ==========================================
 
 function loadAccountsByPartner(partnerId) {
@@ -344,7 +368,7 @@ function loadAccountsByPartner(partnerId) {
 
 
 // ==========================================
-// SECTION 7: SAVE PARTNER INCOME
+// SECTION 8: SAVE PARTNER INCOME
 // ==========================================
 
 async function savePartnerIncome(event) {
@@ -377,7 +401,10 @@ async function savePartnerIncome(event) {
         amount <= 0
     ) {
 
-        alert("Please enter all required Income Details.");
+        showIncomeToast(
+            "Please enter all required Income Details.",
+            "warning"
+        );
 
         return;
 
@@ -398,8 +425,9 @@ async function savePartnerIncome(event) {
 
     if (!selectedAccount) {
 
-        alert(
-            "Please select a valid active Personal UPI Account belonging to this partner."
+        showIncomeToast(
+            "Please select a valid active Personal UPI Account belonging to this partner.",
+            "warning"
         );
 
         return;
@@ -431,7 +459,17 @@ async function savePartnerIncome(event) {
             throw error;
         }
 
-        alert("Income Saved Successfully!");
+        // Store Success Toast Before Redirect
+
+        sessionStorage.setItem(
+            "appToastMessage",
+            "Income Saved Successfully!"
+        );
+
+        sessionStorage.setItem(
+            "appToastType",
+            "success"
+        );
 
         form.reset();
 
@@ -441,7 +479,10 @@ async function savePartnerIncome(event) {
 
         console.error("Save Income Error:", error);
 
-        alert("Unable to Save Income: " + error.message);
+        showIncomeToast(
+            "Unable to Save Income: " + error.message,
+            "error"
+        );
 
     } finally {
 
@@ -454,7 +495,7 @@ async function savePartnerIncome(event) {
 
 
 // ==========================================
-// SECTION 8: INITIALIZE INCOME HISTORY
+// SECTION 9: INITIALIZE INCOME HISTORY
 // ==========================================
 
 function initializeIncomeHistory() {
@@ -505,7 +546,7 @@ function initializeIncomeHistory() {
 
 
 // ==========================================
-// SECTION 9: LOAD INCOME HISTORY
+// SECTION 10: LOAD INCOME HISTORY
 // ==========================================
 
 async function loadIncomeHistory() {
@@ -554,13 +595,18 @@ async function loadIncomeHistory() {
             </tr>
         `;
 
+        showIncomeToast(
+            "Unable to Load Income Records.",
+            "error"
+        );
+
     }
 
 }
 
 
 // ==========================================
-// SECTION 10: FILTER INCOME HISTORY
+// SECTION 11: FILTER INCOME HISTORY
 // ==========================================
 
 function filterIncomeHistory() {
@@ -628,7 +674,7 @@ function filterIncomeHistory() {
 
 
 // ==========================================
-// SECTION 11: DISPLAY INCOME HISTORY
+// SECTION 12: DISPLAY INCOME HISTORY
 // ==========================================
 
 function displayIncomeHistory(records) {
@@ -747,13 +793,26 @@ function displayIncomeHistory(records) {
 
 
 // ==========================================
-// SECTION 12: DELETE INCOME
+// SECTION 13: DELETE INCOME
 // ==========================================
 
 async function deletePartnerIncome(incomeId) {
 
-    const confirmed = confirm(
-        "Are you sure you want to delete this Income Record?"
+    if (typeof window.showConfirm !== "function") {
+
+        showIncomeToast(
+            "Confirmation system is not available. Please reload the page.",
+            "error"
+        );
+
+        return;
+
+    }
+
+    const confirmed = await window.showConfirm(
+        "Are you sure you want to delete this Income Record?",
+        "Delete Income",
+        "Delete"
     );
 
     if (!confirmed) {
@@ -771,7 +830,10 @@ async function deletePartnerIncome(incomeId) {
             throw error;
         }
 
-        alert("Income Record Deleted Successfully!");
+        showIncomeToast(
+            "Income Record Deleted Successfully!",
+            "success"
+        );
 
         await loadIncomeHistory();
 
@@ -779,7 +841,10 @@ async function deletePartnerIncome(incomeId) {
 
         console.error("Delete Income Error:", error);
 
-        alert("Unable to Delete Income: " + error.message);
+        showIncomeToast(
+            "Unable to Delete Income: " + error.message,
+            "error"
+        );
 
     }
 
@@ -787,7 +852,7 @@ async function deletePartnerIncome(incomeId) {
 
 
 // ==========================================
-// SECTION 13: FORMAT DATE
+// SECTION 14: FORMAT DATE
 // ==========================================
 
 function formatIncomeDate(date) {
@@ -808,7 +873,7 @@ function formatIncomeDate(date) {
 
 
 // ==========================================
-// SECTION 14: FORMAT AMOUNT
+// SECTION 15: FORMAT AMOUNT
 // ==========================================
 
 function formatIncomeAmount(amount) {

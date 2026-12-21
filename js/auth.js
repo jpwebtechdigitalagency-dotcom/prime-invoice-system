@@ -6,6 +6,27 @@
 
 
 // ==========================================
+// GLOBAL TOAST HELPER
+// ==========================================
+
+function showAuthToast(message, type = "info") {
+
+    if (typeof window.showToast === "function") {
+
+        window.showToast(message, type);
+
+    }
+
+    else {
+
+        console.log("Toast Function Not Available:", message);
+
+    }
+
+}
+
+
+// ==========================================
 // LOGIN FORM
 // ==========================================
 
@@ -24,18 +45,9 @@ if (loginForm) {
 
         const password = document.getElementById("password").value;
 
-        const loginMessage = document.getElementById("loginMessage");
-
         const loginButton = loginForm.querySelector(
             'button[type="submit"]'
         );
-
-
-        // Clear Previous Message
-
-        loginMessage.textContent = "";
-
-        loginMessage.style.color = "";
 
 
         // Disable Login Button
@@ -81,7 +93,9 @@ if (loginForm) {
                 // Logout Unauthorized User
 
                 await supabaseClient.auth.signOut({
+
                     scope: "local"
+
                 });
 
 
@@ -94,9 +108,10 @@ if (loginForm) {
 
             // Login Successful
 
-            loginMessage.textContent = "Login Successful!";
-
-            loginMessage.style.color = "green";
+            showAuthToast(
+                "Login Successful!",
+                "success"
+            );
 
 
             // Redirect To Dashboard
@@ -109,9 +124,10 @@ if (loginForm) {
             console.error("Login Error:", error);
 
 
-            loginMessage.textContent = error.message;
-
-            loginMessage.style.color = "red";
+            showAuthToast(
+                error.message || "Login Failed. Please try again.",
+                "error"
+            );
 
 
             // Enable Login Button

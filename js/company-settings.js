@@ -5,7 +5,44 @@
 // ==========================================
 
 
-// Get Company Details
+// ==========================================
+// SHOW GLOBAL TOAST MESSAGE
+// ==========================================
+
+function showCompanyMessage(message, type) {
+
+    if (typeof window.showToast === "function") {
+
+        let toastType = "info";
+
+        if (type === "success") {
+            toastType = "success";
+        }
+
+        else if (type === "danger" || type === "error") {
+            toastType = "error";
+        }
+
+        else if (type === "warning") {
+            toastType = "warning";
+        }
+
+        window.showToast(message, toastType);
+
+    }
+
+    else {
+
+        console.log("Toast Function Not Available:", message);
+
+    }
+
+}
+
+
+// ==========================================
+// GET COMPANY DETAILS
+// ==========================================
 
 async function getCompanyDetails() {
 
@@ -30,7 +67,10 @@ async function getCompanyDetails() {
 
             console.log("Company Details Error:", error.message);
 
-            showCompanyMessage("Unable to load company details.", "danger");
+            showCompanyMessage(
+                "Unable to load company details.",
+                "danger"
+            );
 
             return;
 
@@ -39,7 +79,10 @@ async function getCompanyDetails() {
 
         if (!data) {
 
-            showCompanyMessage("No Company Details Found.", "warning");
+            showCompanyMessage(
+                "No Company Details Found.",
+                "warning"
+            );
 
             return;
 
@@ -48,17 +91,23 @@ async function getCompanyDetails() {
 
         // Display Company Details
 
-        document.getElementById("companyName").value = data.company_name || "";
+        document.getElementById("companyName").value =
+            data.company_name || "";
 
-        document.getElementById("ownerName").value = data.owner_name || "";
+        document.getElementById("ownerName").value =
+            data.owner_name || "";
 
-        document.getElementById("companyEmail").value = data.email || "";
+        document.getElementById("companyEmail").value =
+            data.email || "";
 
-        document.getElementById("companyPhone").value = data.phone || "";
+        document.getElementById("companyPhone").value =
+            data.phone || "";
 
-        document.getElementById("companyAddress").value = data.address || "";
+        document.getElementById("companyAddress").value =
+            data.address || "";
 
-        document.getElementById("gstNumber").value = data.gst_number || "";
+        document.getElementById("gstNumber").value =
+            data.gst_number || "";
 
     }
 
@@ -66,26 +115,12 @@ async function getCompanyDetails() {
 
         console.error("Company Details Error:", error);
 
-        showCompanyMessage("Something went wrong while loading company details.", "danger");
+        showCompanyMessage(
+            "Something went wrong while loading company details.",
+            "danger"
+        );
 
     }
-
-}
-
-
-// ==========================================
-// SHOW MESSAGE
-// ==========================================
-
-function showCompanyMessage(message, type) {
-
-    const companyMessage = document.getElementById("companyMessage");
-
-    if (!companyMessage) return;
-
-    companyMessage.textContent = message;
-
-    companyMessage.className = "mt-3 text-" + type;
 
 }
 
@@ -106,31 +141,41 @@ async function updateCompanyDetails(event) {
     if (!hasAccess) return;
 
 
-    const companyName = document.getElementById("companyName").value.trim();
+    const companyName =
+        document.getElementById("companyName").value.trim();
 
-    const ownerName = document.getElementById("ownerName").value.trim();
+    const ownerName =
+        document.getElementById("ownerName").value.trim();
 
-    const email = document.getElementById("companyEmail").value.trim();
+    const email =
+        document.getElementById("companyEmail").value.trim();
 
-    const phone = document.getElementById("companyPhone").value.trim();
+    const phone =
+        document.getElementById("companyPhone").value.trim();
 
-    const address = document.getElementById("companyAddress").value.trim();
+    const address =
+        document.getElementById("companyAddress").value.trim();
 
-    const gstNumber = document.getElementById("gstNumber").value.trim();
+    const gstNumber =
+        document.getElementById("gstNumber").value.trim();
 
 
     // Validate Company Name
 
     if (companyName === "") {
 
-        showCompanyMessage("Company Name Is Required.", "danger");
+        showCompanyMessage(
+            "Company Name Is Required.",
+            "danger"
+        );
 
         return;
 
     }
 
 
-    const updateButton = document.getElementById("updateCompanyBtn");
+    const updateButton =
+        document.getElementById("updateCompanyBtn");
 
     if (!updateButton) return;
 
@@ -144,19 +189,26 @@ async function updateCompanyDetails(event) {
 
         // Get Existing Company ID
 
-        const { data: existingCompany, error: fetchError } = await supabaseClient
-            .from("company_settings")
-            .select("id")
-            .order("id", { ascending: false })
-            .limit(1)
-            .maybeSingle();
+        const { data: existingCompany, error: fetchError } =
+            await supabaseClient
+                .from("company_settings")
+                .select("id")
+                .order("id", { ascending: false })
+                .limit(1)
+                .maybeSingle();
 
 
         if (fetchError || !existingCompany) {
 
-            console.log("Company Fetch Error:", fetchError?.message);
+            console.log(
+                "Company Fetch Error:",
+                fetchError?.message
+            );
 
-            showCompanyMessage("Company Record Not Found.", "danger");
+            showCompanyMessage(
+                "Company Record Not Found.",
+                "danger"
+            );
 
             return;
 
@@ -180,7 +232,10 @@ async function updateCompanyDetails(event) {
 
         if (error) {
 
-            console.log("Company Update Error:", error.message);
+            console.log(
+                "Company Update Error:",
+                error.message
+            );
 
             showCompanyMessage(
                 "Unable To Update Company Details: " + error.message,
@@ -237,14 +292,18 @@ async function initializeCompanySettingsPage() {
 
     // Get Company Settings Form
 
-    const companySettingsForm = document.getElementById("companySettingsForm");
+    const companySettingsForm =
+        document.getElementById("companySettingsForm");
 
     if (!companySettingsForm) return;
 
 
     // Attach Submit Event
 
-    companySettingsForm.addEventListener("submit", updateCompanyDetails);
+    companySettingsForm.addEventListener(
+        "submit",
+        updateCompanyDetails
+    );
 
 
     // Load Company Details

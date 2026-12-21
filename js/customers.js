@@ -1,15 +1,22 @@
 
-// Customer Management
+// ==========================================
+// PRIME INVOICE SYSTEM
+// CUSTOMER MANAGEMENT
+// ==========================================
 
 
-// Pagination Settings
+// ==========================================
+// SECTION 1: PAGINATION SETTINGS
+// ==========================================
 
 let rowsPerPage = 10;
 
 let currentPage = 1;
 
 
-// Store Customer Data
+// ==========================================
+// SECTION 2: STORE CUSTOMER DATA
+// ==========================================
 
 let editingCustomerId = null;
 
@@ -18,17 +25,42 @@ let allCustomers = [];
 let filteredCustomers = [];
 
 
-// Get Customer ID From URL
+// ==========================================
+// SECTION 3: GET CUSTOMER ID FROM URL
+// ==========================================
 
 const urlParams = new URLSearchParams(window.location.search);
 
 const customerId = urlParams.get("id");
 
 
-// Add / Update Customer
+// ==========================================
+// GLOBAL TOAST HELPER
+// ==========================================
+
+function showCustomerToast(message, type = "info") {
+
+    if (typeof window.showToast === "function") {
+
+        window.showToast(message, type);
+
+    } else {
+
+        console.log("Toast Function Not Available:", message);
+
+    }
+
+}
+
+
+// ==========================================
+// SECTION 4: CUSTOMER FORM
+// ==========================================
 
 const customerForm = document.getElementById("customerForm");
 
+
+// Add / Update Customer
 
 async function handleCustomerFormSubmit(event) {
 
@@ -95,27 +127,48 @@ async function handleCustomerFormSubmit(event) {
         }
 
 
+        // Store Success Message For Customers Page
+
         if (editingCustomerId === null) {
 
-            alert("Customer Added Successfully!");
+            sessionStorage.setItem(
+                "customerToastMessage",
+                "Customer Added Successfully!"
+            );
 
         } else {
 
-            alert("Customer Updated Successfully!");
+            sessionStorage.setItem(
+                "customerToastMessage",
+                "Customer Updated Successfully!"
+            );
 
         }
 
+
+        // Redirect To Customers Page
 
         window.location.href = "customers.html";
 
 
     } catch (error) {
 
-        console.log(error.message);
+        console.error("Customer Save Error:", error.message);
 
-        customerMessage.textContent = error.message;
 
-        customerMessage.className = "text-danger mt-3";
+        // Show Error Toast
+
+        showCustomerToast(error.message, "error");
+
+
+        if (customerMessage) {
+
+            customerMessage.textContent = "";
+
+            customerMessage.className = "";
+
+        }
+
 
         saveButton.disabled = false;
 
@@ -128,7 +181,10 @@ async function handleCustomerFormSubmit(event) {
 }
 
 
-// Get All Customers
+
+// ==========================================
+// SECTION 5: GET ALL CUSTOMERS
+// ==========================================
 
 async function getCustomers() {
 
@@ -156,7 +212,7 @@ async function getCustomers() {
 
     if (error) {
 
-        console.log(error.message);
+        console.error("Load Customers Error:", error.message);
 
         customerList.innerHTML = `
             <tr>
@@ -165,6 +221,9 @@ async function getCustomers() {
                 </td>
             </tr>
         `;
+
+
+        showCustomerToast("Unable to load customers.", "error");
 
         return;
 
@@ -178,7 +237,10 @@ async function getCustomers() {
 }
 
 
-// Display Customers
+
+// ==========================================
+// SECTION 6: DISPLAY CUSTOMERS
+// ==========================================
 
 function displayCustomers(customers) {
 
@@ -198,7 +260,10 @@ function displayCustomers(customers) {
 }
 
 
-// Render Current Page
+
+// ==========================================
+// SECTION 7: RENDER CURRENT PAGE
+// ==========================================
 
 function renderCustomerPage() {
 
@@ -319,7 +384,10 @@ function renderCustomerPage() {
 }
 
 
-// Display Pagination
+
+// ==========================================
+// SECTION 8: DISPLAY PAGINATION
+// ==========================================
 
 function displayPagination() {
 
@@ -465,7 +533,10 @@ function displayPagination() {
 }
 
 
-// Search Customer By Name
+
+// ==========================================
+// SECTION 9: SEARCH CUSTOMER BY NAME
+// ==========================================
 
 function searchCustomers() {
 
@@ -490,7 +561,10 @@ function searchCustomers() {
 }
 
 
-// Edit Customer
+
+// ==========================================
+// SECTION 10: EDIT CUSTOMER
+// ==========================================
 
 async function editCustomer(id) {
 
@@ -503,9 +577,9 @@ async function editCustomer(id) {
 
     if (error) {
 
-        console.log(error.message);
+        console.error("Edit Customer Error:", error.message);
 
-        alert("Unable to load customer details.");
+        showCustomerToast("Unable to load customer details.", "error");
 
         window.location.href = "customers.html";
 
@@ -538,11 +612,32 @@ async function editCustomer(id) {
 }
 
 
-// Delete Customer
+
+// ==========================================
+// SECTION 11: DELETE CUSTOMER
+// ==========================================
 
 async function deleteCustomer(id) {
 
-    const confirmed = confirm("Are you sure you want to delete this customer?");
+    // Custom Confirmation Modal
+
+    if (typeof window.showConfirm !== "function") {
+
+        showCustomerToast(
+            "Confirmation system is not available. Please reload the page.",
+            "error"
+        );
+
+        return;
+
+    }
+
+
+    const confirmed = await window.showConfirm(
+        "Are you sure you want to delete this customer?",
+        "Delete Customer",
+        "Delete"
+    );
 
 
     if (!confirmed) {
@@ -560,9 +655,9 @@ async function deleteCustomer(id) {
 
     if (checkError) {
 
-        console.log(checkError.message);
+        console.error("Customer Invoice Check Error:", checkError.message);
 
-        alert("Could not check customer invoices.");
+        showCustomerToast("Could not check customer invoices.", "error");
 
         return;
 
@@ -571,7 +666,10 @@ async function deleteCustomer(id) {
 
     if (count > 0) {
 
-        alert("This customer has invoices and cannot be deleted.");
+        showCustomerToast(
+            "This customer has invoices and cannot be deleted.",
+            "warning"
+        );
 
         return;
 
@@ -588,14 +686,18 @@ async function deleteCustomer(id) {
 
     if (error) {
 
-        alert(error.message);
+        console.error("Delete Customer Error:", error.message);
+
+        showCustomerToast(error.message, "error");
 
         return;
 
     }
 
 
-    alert("Customer Deleted Successfully!");
+    // Success Toast
+
+    showCustomerToast("Customer Deleted Successfully!", "success");
 
 
     await getCustomers();
@@ -603,7 +705,10 @@ async function deleteCustomer(id) {
 }
 
 
-// Initialize Customer Page
+
+// ==========================================
+// SECTION 12: CUSTOMER PAGE INITIALIZATION
+// ==========================================
 
 async function initializeCustomerPage() {
 
@@ -613,6 +718,21 @@ async function initializeCustomerPage() {
 
     if (!allowed) {
         return;
+    }
+
+
+    // Show Saved Toast Message After Redirect
+
+    const savedToastMessage = sessionStorage.getItem(
+        "customerToastMessage"
+    );
+
+    if (savedToastMessage) {
+
+        sessionStorage.removeItem("customerToastMessage");
+
+        showCustomerToast(savedToastMessage, "success");
+
     }
 
 
@@ -662,6 +782,14 @@ async function initializeCustomerPage() {
 }
 
 
-// Run Customer Management
+
+// ==========================================
+// SECTION 13: RUN CUSTOMER MANAGEMENT
+// ==========================================
 
 initializeCustomerPage();
+
+
+// ==========================================
+// END OF CUSTOMER MANAGEMENT
+// ==========================================

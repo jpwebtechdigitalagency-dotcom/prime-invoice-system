@@ -97,7 +97,10 @@ async function getInvoices() {
 
         console.log(error.message);
 
-        alert("Unable to load invoices: " + error.message);
+        window.showToast(
+            "Unable to load invoices: " + error.message,
+            "error"
+        );
 
         return;
 
@@ -322,10 +325,16 @@ function displayInvoices() {
 
             paidButton.addEventListener("click", async function() {
 
-                const confirmation = confirm(
+                const confirmation = await window.showConfirm(
+
                     "Are you sure you want to mark this invoice as Paid?\n\n" +
                     "Invoice: " + invoice.invoice_number + "\n" +
-                    "Remaining Amount: " + formatAmount(balanceDue)
+                    "Remaining Amount: " + formatAmount(balanceDue),
+
+                    "Mark Invoice as Paid",
+
+                    "Mark as Paid"
+
                 );
 
 
@@ -351,7 +360,10 @@ function displayInvoices() {
 
                     console.log("Payment Update Error:", error.message);
 
-                    alert("Unable to update payment: " + error.message);
+                    window.showToast(
+                        "Unable to update payment: " + error.message,
+                        "error"
+                    );
 
                     paidButton.disabled = false;
 
@@ -362,7 +374,10 @@ function displayInvoices() {
                 }
 
 
-                alert("Invoice Marked as Paid Successfully!");
+                window.showToast(
+                    "Invoice Marked as Paid Successfully!",
+                    "success"
+                );
 
                 await getInvoices();
 
@@ -387,7 +402,7 @@ function displayInvoices() {
 
         deleteButton.addEventListener("click", async function() {
 
-            const confirmation = confirm(
+            const confirmation = await window.showConfirm(
 
                 "Are you sure you want to delete this invoice?\n\n" +
 
@@ -400,7 +415,11 @@ function displayInvoices() {
                 "2. Invoice Items\n" +
                 "3. Payment History\n\n" +
 
-                "This action cannot be undone."
+                "This action cannot be undone.",
+
+                "Delete Invoice Confirmation",
+
+                "Delete"
 
             );
 
@@ -427,7 +446,10 @@ function displayInvoices() {
 
                 console.log("Delete Invoice Error:", error.message);
 
-                alert("Unable to delete invoice: " + error.message);
+                window.showToast(
+                    "Unable to delete invoice: " + error.message,
+                    "error"
+                );
 
                 deleteButton.disabled = false;
 
@@ -438,7 +460,10 @@ function displayInvoices() {
             }
 
 
-            alert("Invoice Deleted Successfully!");
+            window.showToast(
+                "Invoice Deleted Successfully!",
+                "success"
+            );
 
             await getInvoices();
 
