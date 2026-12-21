@@ -1,257 +1,264 @@
-
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <head>
+        <meta charset="UTF-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 
-    <title>Invoice Management - Prime Invoice System</title>
+        <title>Invoice Management - Prime Invoice System</title>
 
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet">
+        <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet" />
 
-    <link rel="stylesheet" href="css/style.css">
-</head>
-<body>
-<header class="bg-dark text-white p-3">
-    <div class="container">
-        <div class="row">
-            <div class="col-md-12 col-xl-12">
-                <div class="main-header">
-                    <div class="logo">
-                        <h1>Prime Invoice System</h1>
-                    </div>
-                    <div class="main-menu">
-                        <ul>
-                            <li><a href="index.html">Home</a></li>
-                            <li><a href="customers.html">Customers</a></li>
-                            <li><a href="invoices.html">Invoices</a></li>
-                            <li><a href="company-settings.html">Company Settings</a></li>
-                        </ul>
-                    </div>
-                    <div class="logout-btn">
-                        <button id="logoutBtn" class="btn btn-danger">Logout</button>
-                    </div>
-                </div>
-            </div>
-        </div>
-    </div>
-</header>
-<div class="container">
-    <div class="row">
-        <div class="col-md-12">
-            <div class="page-header">
-                <div class="page-title">
-                    <h2>Create New Invoice</h2>
-                <p>Enter customer and invoice details.</p>
-                </div>
-                
-            </div>
-        </div>
-    </div>
-</div> 
-<div class="main-body">
-    <div class="container">
-        <div class="row">
-            <div class="col-xl-12 col-lg-12">
-                <p id="invoiceMessage"></p>
-            </div>
-        </div>
-        <div class="row">
-            <div class="col-md-12">
-                <!-- Customer Details -->
-                <div class="card mb-4 inv-card">
-                    <div class="card-header">
-                        <h5 class="mb-0">Customer Details</h5>
-                    </div>
-                    <div class="card-body">
-                        <div class="row">
-                            <div class="col-md-6 mb-3">
-                                <label for="customerSelect" class="form-label">
-                                    Select Customer
-                                </label>
-                                <select class="form-select" id="customerSelect">
-                                    <option value="">Select Customer</option>
-                                </select>
+        <link rel="stylesheet" href="css/style.css" />
+    </head>
+    <body>
+        <header class="bg-dark text-white p-3">
+            <div class="container">
+                <div class="row">
+                    <div class="col-md-12 col-xl-12">
+                        <div class="main-header">
+                            <div class="logo">
+                                <h1>Prime Invoice System</h1>
                             </div>
-                        </div>
-                        <div class="row"  id="customerDetails" style="display: none;">
-                            <div class="col-md-6 col-xl-6 col-lg-6">
-                                <div class="form-group">
-                                    <label for="">Name</label>
-                                    <span id="selectedCustomerName"></span>
-                                </div>
+                            <div class="main-menu">
+                                <ul>
+                                    <li><a href="index.html">Home</a></li>
+                                    <li><a href="customers.html">Customers</a></li>
+                                    <li><a href="invoices.html">Invoices</a></li>
+                                    <li><a href="company-settings.html">Company Settings</a></li>
+                                </ul>
                             </div>
-                            <div class="col-md-6 col-xl-6 col-lg-6">
-                                <div class="form-group">
-                                    <label for="">Email</label>
-                                    <span id="selectedCustomerEmail"></span>
-                                </div>
-                            </div>
-                            <div class="col-md-6 col-xl-6 col-lg-6">
-                                <div class="form-group">
-                                    <label for="">Phone</label>
-                                    <span id="selectedCustomerPhone"></span>
-                                </div>
-                            </div>
-                            <div class="col-md-6 col-xl-6 col-lg-6">
-                                <div class="form-group">
-                                    <label for="">Address</label>
-                                    <span id="selectedCustomerAddress"></span>
-                                </div>
-                            </div>
-                        </div>                        
-                    </div>
-                </div>
-                <!-- Invoice Information -->
-                <div class="card mb-4 inv-card">
-                    <div class="card-header">
-                        <h5 class="mb-0">Invoice Information</h5>
-                    </div>
-
-                    <div class="card-body">
-                        <div class="row">
-
-                            <div class="col-md-6 mb-3">
-                                <label class="form-label" for="invoiceNumber">
-                                    Invoice Number
-                                </label>
-
-                                <input
-                                    type="text"
-                                    class="form-control"
-                                    id="invoiceNumber"
-                                    readonly
-                                >
-                            </div>
-
-                            <div class="col-md-6 mb-3">
-                                <label class="form-label" for="invoiceDate">
-                                    Invoice Date
-                                </label>
-
-                                <input
-                                    type="date"
-                                    class="form-control"
-                                    id="invoiceDate"
-                                >
-                            </div>
-
-                        </div>
-                    </div>
-                </div>
-                <!-- Invoice Items -->
-                <div class="card mb-4 inv-card">
-                    <div class="card-header d-flex justify-content-between align-items-center">
-
-                        <h5 class="mb-0">Invoice Items</h5>
-
-                        <button type="button" class="btn btn-primary btn-sm" id="addItemBtn">
-                            + Add Item
-                        </button>
-
-                    </div>
-
-                    <div class="card-body">
-                        <div class="table-responsive">
-
-                            <table class="table table-bordered">
-
-                                <thead>
-                                    <tr>
-                                        <th>No.</th>
-                                        <th>Date</th>
-                                        <th>Description</th>
-                                        <th>Quantity</th>
-                                        <th>Rate</th>
-                                        <th>Amount</th>
-                                        <th>Action</th>
-                                    </tr>
-                                </thead>
-
-                                <tbody id="invoiceItems">
-                                </tbody>
-
-                            </table>
-
-                        </div>
-                    </div>
-                </div>
-                <!-- Invoice Summary -->
-                <div class="card mb-4 inv-card">
-                    <div class="card-header">
-                        <h5 class="mb-0">Invoice Summary</h5>
-                    </div>
-
-                    <div class="card-body">
-                        <div class="row">
-
-                            <div class="col-md-6 ms-auto">
-
-                                <div class="mb-3">
-                                    <label class="form-label">Subtotal</label>
-                                    <input type="number" class="form-control" id="subtotal" value="0" readonly>
-                                </div>
-
-                                <div class="mb-3">
-                                    <label class="form-label">Tax Percentage (%)</label>
-                                    <input type="number" class="form-control" id="taxPercentage" value="0" min="0" max="100" step="any">
-                                </div>
-
-                                <div class="mb-3">
-                                    <label class="form-label">Tax Amount</label>
-                                    <input type="number" class="form-control" id="taxAmount" value="0" readonly>
-                                </div>
-
-                                <div class="mb-3">
-                                    <label class="form-label">Grand Total</label>
-                                    <input type="number" class="form-control" id="grandTotal" value="0" readonly>
-                                </div>
-
-                                <div class="mb-3">
-                                    <label class="form-label">Advance Paid (Optional)</label>
-                                    <input type="number" class="form-control" id="advancePaid" value="0" min="0" step="any">
-                                </div>
-
-                                <div class="mb-3">
-                                    <label class="form-label">Balance Due</label>
-                                    <input type="number" class="form-control" id="balanceDue" value="0" readonly>
-                                </div>
-
+                            <div class="logout-btn">
+                                <button id="logoutBtn" class="btn btn-danger">Logout</button>
                             </div>
                         </div>
                     </div>
                 </div>
             </div>
-        </div>
-        <div class="row mb-5">
-            <div class="col-xl-12 col-md-12 col-lg-12">                
-                <button type="button" class="btn btn-success" id="saveInvoiceBtn">Save Invoice</button>
+        </header>
+        <div class="container">
+            <div class="row">
+                <div class="col-md-12">
+                    <div class="page-header">
+                        <div class="page-title">
+                            <h2>Create New Invoice</h2>
+                            <p>Enter customer and invoice details.</p>
+                        </div>
+                    </div>
+                </div>
             </div>
         </div>
-    </div>
-</div>
-<!-- Footer -->
+        <div class="main-body">
+            <div class="container">
+                <div class="row">
+                    <div class="col-xl-12 col-lg-12">
+                        <p id="invoiceMessage"></p>
+                    </div>
+                </div>
+                <div class="row">
+                    <div class="col-md-12">
+                        <!-- Customer Details -->
+                        <div class="card mb-4 inv-card">
+                            <div class="card-header">
+                                <h5 class="mb-0">Customer Details</h5>
+                            </div>
+                            <div class="card-body">
+                                <div class="row">
+                                    <div class="col-md-6 mb-3">
+                                        <label for="customerSelect" class="form-label"> Select Customer </label>
+                                        <select class="form-select" id="customerSelect">
+                                            <option value="">Select Customer</option>
+                                        </select>
+                                    </div>
+                                </div>
+                                <div class="row" id="customerDetails" style="display: none">
+                                    <div class="col-md-6 col-xl-6 col-lg-6">
+                                        <div class="form-group">
+                                            <label for="">Name</label>
+                                            <span id="selectedCustomerName"></span>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-6 col-xl-6 col-lg-6">
+                                        <div class="form-group">
+                                            <label for="">Email</label>
+                                            <span id="selectedCustomerEmail"></span>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-6 col-xl-6 col-lg-6">
+                                        <div class="form-group">
+                                            <label for="">Phone</label>
+                                            <span id="selectedCustomerPhone"></span>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-6 col-xl-6 col-lg-6">
+                                        <div class="form-group">
+                                            <label for="">Address</label>
+                                            <span id="selectedCustomerAddress"></span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <!-- Invoice Information -->
+                        <div class="card mb-4 inv-card">
+                            <div class="card-header">
+                                <h5 class="mb-0">Invoice Information</h5>
+                            </div>
 
-<footer class="text-center">
-    <p>
-        © 2026 Prime Invoice System. All Rights Reserved.
-        <br>
-        Developed by
-        <a href="https://jayeshpatelwebexpert.github.io/jayesh_web_expert/" target="_blank">
-            Jayeshchandra Patel
-        </a>
-    </p>
-</footer>
+                            <div class="card-body">
+                                <div class="row">
+                                    <div class="col-md-6 mb-3">
+                                        <label class="form-label" for="invoiceNumber"> Invoice Number </label>
 
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+                                        <input type="text" class="form-control" id="invoiceNumber" readonly />
+                                    </div>
 
-<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js"></script>
+                                    <div class="col-md-6 mb-3">
+                                        <label class="form-label" for="invoiceDate"> Invoice Date </label>
 
-<script src="js/config.js"></script>
+                                        <input type="date" class="form-control" id="invoiceDate" />
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <!-- Invoice Items -->
+                        <div class="card mb-4 inv-card">
+                            <div class="card-header d-flex justify-content-between align-items-center">
+                                <h5 class="mb-0">Invoice Items</h5>
 
-<script src="js/guard.js"></script>
+                                <button type="button" class="btn btn-primary btn-sm" id="addItemBtn">+ Add Item</button>
+                            </div>
 
-<script src="js/create-invoice.js"></script>
+                            <div class="card-body">
+                                <div class="table-responsive">
+                                    <table class="table table-bordered">
+                                        <thead>
+                                            <tr>
+                                                <th>No.</th>
+                                                <th>Date</th>
+                                                <th>Description</th>
+                                                <th>Quantity</th>
+                                                <th>Rate</th>
+                                                <th>Amount</th>
+                                                <th>Action</th>
+                                            </tr>
+                                        </thead>
 
-</body>
+                                        <tbody id="invoiceItems"></tbody>
+                                    </table>
+                                </div>
+                            </div>
+                        </div>
+                        <!-- Invoice Summary -->
+                        <div class="card mb-4 inv-card">
+                            <div class="card-header">
+                                <h5 class="mb-0">Invoice Summary</h5>
+                            </div>
+
+                            <div class="card-body">
+                                <div class="row">
+                                    <div class="col-md-6 ms-auto">
+                                        <div class="mb-3">
+                                            <label class="form-label">Subtotal</label>
+                                            <input
+                                                type="number"
+                                                class="form-control"
+                                                id="subtotal"
+                                                value="0"
+                                                readonly
+                                            />
+                                        </div>
+
+                                        <div class="mb-3">
+                                            <label class="form-label">Tax Percentage (%)</label>
+                                            <input
+                                                type="number"
+                                                class="form-control"
+                                                id="taxPercentage"
+                                                value="0"
+                                                min="0"
+                                                max="100"
+                                                step="any"
+                                            />
+                                        </div>
+
+                                        <div class="mb-3">
+                                            <label class="form-label">Tax Amount</label>
+                                            <input
+                                                type="number"
+                                                class="form-control"
+                                                id="taxAmount"
+                                                value="0"
+                                                readonly
+                                            />
+                                        </div>
+
+                                        <div class="mb-3">
+                                            <label class="form-label">Grand Total</label>
+                                            <input
+                                                type="number"
+                                                class="form-control"
+                                                id="grandTotal"
+                                                value="0"
+                                                readonly
+                                            />
+                                        </div>
+
+                                        <div class="mb-3">
+                                            <label class="form-label">Advance Paid (Optional)</label>
+                                            <input
+                                                type="number"
+                                                class="form-control"
+                                                id="advancePaid"
+                                                value="0"
+                                                min="0"
+                                                step="any"
+                                            />
+                                        </div>
+
+                                        <div class="mb-3">
+                                            <label class="form-label">Balance Due</label>
+                                            <input
+                                                type="number"
+                                                class="form-control"
+                                                id="balanceDue"
+                                                value="0"
+                                                readonly
+                                            />
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="row mb-5">
+                    <div class="col-xl-12 col-md-12 col-lg-12">
+                        <button type="button" class="btn btn-success" id="saveInvoiceBtn">Save Invoice</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <!-- Footer -->
+
+        <footer class="text-center">
+            <p>
+                © 2026 Prime Invoice System. All Rights Reserved.
+                <br />
+                Developed by
+                <a href="https://jayeshpatelwebexpert.github.io/jayesh_web_expert/" target="_blank">
+                    Jayeshchandra Patel
+                </a>
+            </p>
+        </footer>
+
+        <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+        <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js"></script>
+
+        <script src="js/config.js"></script>
+
+        <script src="js/guard.js"></script>
+
+        <script src="js/create-invoice.js"></script>
+    </body>
 </html>

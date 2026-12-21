@@ -1,18 +1,26 @@
-
-@import url('https://fonts.googleapis.com/css2?family=Inter:ital,opsz,wght@0,14..32,100..900;1,14..32,100..900&family=Ubuntu:ital,wght@0,300;0,400;0,500;0,700;1,300;1,400;1,500;1,700&display=swap');
+@import url("https://fonts.googleapis.com/css2?family=Inter:ital,opsz,wght@0,14..32,100..900;1,14..32,100..900&family=Ubuntu:ital,wght@0,300;0,400;0,500;0,700;1,300;1,400;1,500;1,700&display=swap");
 
 .Body {
-  font-family: "Inter", sans-serif;
-  font-optical-sizing: auto;
-  font-style: normal;
-  font-size: 18px !important;
+    font-family: "Inter", sans-serif;
+    font-optical-sizing: auto;
+    font-style: normal;
+    font-size: 18px !important;
 }
-h1,h2,h3,h4,h5,h6{
+h1,
+h2,
+h3,
+h4,
+h5,
+h6 {
     font-family: "Ubuntu", sans-serif;
     font-weight: 600;
 }
-th{font-family: "Ubuntu", sans-serif !important;}
-td{  font-family: "Inter", sans-serif !important;}
+th {
+    font-family: "Ubuntu", sans-serif !important;
+}
+td {
+    font-family: "Inter", sans-serif !important;
+}
 
 /* Global CSS */
 
@@ -28,21 +36,22 @@ body {
     color: #333;
 }
 
-
 .main-header {
     display: flex;
     align-items: center;
     justify-content: space-between;
 }
 
-.main-header .logo {}
+.main-header .logo {
+}
 
 .main-header .logo h1 {
     font-size: 28px;
     margin: 0;
 }
 
-.main-header  .main-menu {}
+.main-header .main-menu {
+}
 
 .main-header .main-menu ul {
     padding: 0;
@@ -96,7 +105,7 @@ footer p a {
     font-size: 20px;
     font-weight: 700;
     margin: 0;
-    color: #3F51B5;
+    color: #3f51b5;
 }
 
 .count-card h5 {
@@ -106,7 +115,7 @@ footer p a {
     color: #000;
 }
 
-.login-card{
+.login-card {
     width: 30%;
     margin: 13% auto;
     background: #fff;
@@ -114,13 +123,13 @@ footer p a {
     border-radius: 20px;
 }
 
-
-.login-card .login-header {}
+.login-card .login-header {
+}
 
 .login-card .login-header h1 {
     font-size: 32px;
     text-align: center;
-    color: #3F51B5;
+    color: #3f51b5;
     margin: 0 0 10px;
 }
 
@@ -131,9 +140,11 @@ footer p a {
     font-size: 32px;
 }
 
-.login-card .login-body {}
+.login-card .login-body {
+}
 
-.login-card .login-body form#loginForm {}
+.login-card .login-body form#loginForm {
+}
 
 .login-card .login-body form#loginForm button.btn.btn-success {
     width: 100%;
@@ -153,7 +164,7 @@ footer p a {
     color: #000;
 }
 
-.login-card .login-body form#loginForm .form-group  input {
+.login-card .login-body form#loginForm .form-group input {
     height: 49px;
 }
 
@@ -170,7 +181,7 @@ footer p a {
 .dash-card .dash-card-head h3 {
     font-size: 20px;
     margin: 0;
-    color: #3F51B5;
+    color: #3f51b5;
     text-align: left;
 }
 
@@ -189,7 +200,6 @@ footer p a {
     margin: 0;
 }
 
-
 .dash-card .dash-card-body .overdue-card {
     border-bottom: solid 1px #f1f1f1;
     margin: 0;
@@ -199,7 +209,8 @@ footer p a {
 .dash-card .dash-card-body .overdue-card .overdue-body {
 }
 
-.dash-card .dash-card-body .overdue-card .overdue-body .overdue-box {}
+.dash-card .dash-card-body .overdue-card .overdue-body .overdue-box {
+}
 
 .dash-card .dash-card-body .overdue-card .overdue-body .overdue-box label {
     display: none;
@@ -210,7 +221,7 @@ footer p a {
 .dash-card .dash-card-body .overdue-card .overdue-body .overdue-box h4 {
     font-size: 16px;
     margin: 0;
-    color: #3F51B5;
+    color: #3f51b5;
 }
 
 .dash-card .dash-card-body .overdue-card .overdue-body .overdue-details {
@@ -220,7 +231,8 @@ footer p a {
     margin: 10px 0 0;
 }
 
-.dash-card .dash-card-body .overdue-card .overdue-body .overdue-details .overdue-details-box {}
+.dash-card .dash-card-body .overdue-card .overdue-body .overdue-details .overdue-details-box {
+}
 
 .dash-card .dash-card-body .overdue-card .overdue-body .overdue-details .overdue-details-box label {
     display: block;
@@ -231,7 +243,7 @@ footer p a {
 .dash-card .dash-card-body .overdue-card .overdue-body .overdue-details .overdue-details-box h4 {
     font-size: 14px;
     margin: 0;
-    color: #3F51B5;
+    color: #3f51b5;
 }
 
 .dash-card .dash-card-body .overdue-card:last-child {
@@ -302,7 +314,6 @@ footer p a {
     text-align: right;
 }
 
-
 .page-header {
     margin: 40px 0 30px;
     display: flex;
@@ -310,12 +321,13 @@ footer p a {
     justify-content: space-between;
 }
 
-.page-header .page-title {}
+.page-header .page-title {
+}
 
 .page-header .page-title h2 {
     margin: 0;
     font-size: 26px;
-    color: #3F51B5;
+    color: #3f51b5;
 }
 form#companySettingsForm {
     background: #fff;
@@ -338,7 +350,7 @@ form#companySettingsForm {
 .addCustomer-card {
     padding: 30px;
     background: #fff;
-    margin:  0 0 40px;
+    margin: 0 0 40px;
     border-radius: 20px;
 }
 
@@ -359,7 +371,8 @@ form#companySettingsForm {
     margin: 0;
 }
 
-.inv-card .card-body {}
+.inv-card .card-body {
+}
 
 .inv-card .card-body .form-group {
     margin: 0 0 10px;
@@ -394,13 +407,13 @@ form#companySettingsForm {
     border-radius: 7px;
     font-size: 16px;
 }
-.btn{
+.btn {
     border-radius: 5px;
     padding: 8px 15px;
 }
 .btn-primary {
-    background: #3F51B5;
-    border: solid 1px #3F51B5;
+    background: #3f51b5;
+    border: solid 1px #3f51b5;
 }
 
 .inv-card .card-body table td span {
@@ -447,3 +460,9 @@ html, body {
     margin-left: 0;
     width: 100%;
 } */
+
+
+.height-auto {
+    height: auto !important;
+    overflow: inherit !important;
+}

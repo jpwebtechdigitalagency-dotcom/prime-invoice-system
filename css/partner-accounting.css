@@ -1,0 +1,159 @@
+@import url("https://fonts.googleapis.com/css2?family=Inter:ital,opsz,wght@0,14..32,100..900;1,14..32,100..900&family=Ubuntu:ital,wght@0,300;0,400;0,500;0,700;1,300;1,400;1,500;1,700&display=swap");
+
+.Body {
+    font-family: "Inter", sans-serif;
+    font-optical-sizing: auto;
+    font-style: normal;
+    font-size: 18px !important;
+}
+h1,
+h2,
+h3,
+h4,
+h5,
+h6 {
+    font-family: "Ubuntu", sans-serif;
+    font-weight: 600;
+}
+th {
+    font-family: "Ubuntu", sans-serif !important;
+}
+td {
+    font-family: "Inter", sans-serif !important;
+}
+
+/* Global CSS */
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: Arial, sans-serif;
+    background-color: #f5f6fa;
+    color: #333;
+}
+
+
+.partner-card {
+    background: #fff;
+    padding: 20px;
+    border-radius: 10px;
+    height: 100%;
+    /* box-shadow: 0 2px 10px rgba(0, 0, 0, 0.08); */
+}
+
+.partner-balance-details {
+    margin-top: 15px;
+    padding-top: 12px;
+    border-top: 1px solid #ddd;
+}
+
+.partner-balance-details p {
+    font-size: 14px;
+}
+
+
+/* ==========================================
+   PARTNER FINANCIAL OVERVIEW
+========================================== */
+
+.partner-card {
+    background: #ffffff;
+    padding: 24px;
+    border: 1px solid #e8e8e8;
+    border-radius: 14px;
+    height: 100%;
+    /* box-shadow: 0 3px 12px rgba(0, 0, 0, 0.05); */
+    transition: 0.3s ease;
+}
+
+.partner-card:hover {
+    /* transform: translateY(-4px); */
+    /* box-shadow: 0 7px 20px rgba(0, 0, 0, 0.09); */
+}
+
+.partner-card-name {
+    font-size: 18px;
+    font-weight: 700;
+    color: #252525;
+    margin-bottom: 8px;
+}
+
+.partner-label {
+    display: inline-block;
+    font-size: 12px;
+    font-weight: 600;
+    color: #555;
+    background: #f1f3f5;
+    padding: 5px 12px;
+    border-radius: 20px;
+}
+
+.partner-balance-section {
+    margin-top: 22px;
+}
+
+.partner-balance-section p {
+    color: #777;
+    font-size: 13px;
+    margin-bottom: 5px;
+}
+
+.partner-balance-section h3 {
+    font-size: 28px;
+    font-weight: 700;
+    margin-bottom: 0;
+}
+
+.partner-card hr {
+    margin: 20px 0;
+    border-color: #e5e5e5;
+}
+
+.partner-details-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 18px 12px;
+}
+
+.partner-detail-item p {
+    color: #777;
+    font-size: 12px;
+    margin-bottom: 5px;
+}
+
+.partner-detail-item h6 {
+    font-size: 14px;
+    font-weight: 700;
+    color: #252525;
+    margin-bottom: 0;
+}
+
+@media (max-width: 576px) {
+
+    .partner-card {
+        padding: 18px;
+    }
+
+    .partner-balance-section h3 {
+        font-size: 24px;
+    }
+
+}
+
+
+.btn-box {
+    /* display: flex;
+    align-items: center;
+    justify-content: space-between; */
+    margin: 40px 0 0;
+    text-align: right;
+}
+
+.height-auto {
+    height: auto !important;
+    overflow: inherit !important;
+}

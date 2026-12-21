@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en">
+    <head>
+        <meta charset="UTF-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+        <title>Partner Accounting | Prime Invoice System</title>
+
+        <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet" />
+
+        <link rel="stylesheet" href="css/style.css" />
+        <link rel="stylesheet" href="css/partner-accounting.css" />
+    </head>
+
+    <body>
+        <!-- Header -->
+
+        <header class="bg-dark text-white p-3">
+            <div class="container">
+                <div class="main-header">
+
+                    <div class="logo">
+                        <h1>Partner Accounting</h1>
+                    </div>
+
+                    <div class="main-menu">
+                        <ul>
+                            <li><a href="partner-accounting.html">Dashboard</a></li>
+                            <li><a href="partner-income.html">Income</a></li>
+                            <li><a href="partner-expenses.html">Expenses</a></li>
+                            <li><a href="partner-distribution.html">Distribution</a></li>
+                            <li><a href="partner-accounts.html">Partner Accounts</a></li>
+                        </ul>
+                    </div>
+
+                    <div class="logout-btn">
+                        <button id="logoutBtn" class="btn btn-danger">Logout</button>
+                    </div>
+
+                </div>
+            </div>
+        </header>
+
+        <div class="container">
+            <div class="row">
+                <div class="col-md-12">
+                    <div class="page-header">
+                        <div class="page-title">
+                            <h2>Accounting Reports</h2>
+                        </div>
+                        <div class="back-btn">
+                            <button class="btn btn-dark" id="exportReportBtn">Export Report</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- FOOTER -->
+
+        <footer class="text-center">
+            <p>
+                © 2026 Prime Invoice System. All Rights Reserved.
+                <br />
+                Developed by
+                <a href="https://jayeshpatelwebexpert.github.io/jayesh_web_expert/" target="_blank">
+                    Jayeshchandra Patel
+                </a>
+            </p>
+        </footer>
+
+        <!-- Scripts -->
+
+        <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+        <script src="js/config.js"></script>
+
+        <script src="js/guard.js"></script>
+
+        <script src="js/partner-accounting.js"></script>
+    </body>
+</html>
