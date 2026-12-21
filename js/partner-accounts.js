@@ -1,7 +1,7 @@
 
 // ==========================================
 // PRIME INVOICE SYSTEM
-// PARTNER ACCOUNTS MANAGEMENT
+// PARTNER ACCOUNT TRANSACTION HISTORY
 // ==========================================
 
 
@@ -24,25 +24,24 @@ document.addEventListener("DOMContentLoaded", async function () {
 
         const hasAccess = await window.pageAccessPromise;
 
-        if (!hasAccess) {
-            return;
-        }
+        if (!hasAccess) return;
 
         await loadAccountPartners();
         await loadPartnerAccounts();
         await loadAccountTransactions();
 
         initializeAccountFilters();
-        displayPartnerAccounts();
+
+        // Initially show selection message
         filterAccountTransactions();
 
-        console.log("Partner Accounts Module Loaded Successfully.");
+        console.log("Partner Account Transaction History Loaded.");
 
     } catch (error) {
 
         console.error("Partner Accounts Initialization Error:", error);
 
-        showAccountError("Unable to Load Partner Accounts.");
+        showAccountError("Unable to Load Account Transaction History.");
 
     }
 
@@ -61,9 +60,7 @@ async function loadAccountPartners() {
         .eq("is_active", true)
         .order("id", { ascending: true });
 
-    if (error) {
-        throw error;
-    }
+    if (error) throw error;
 
     accountPartners = data || [];
 
@@ -79,20 +76,18 @@ async function loadPartnerAccounts() {
     const { data, error } = await supabaseClient
         .from("partner_accounts")
         .select("*")
-        .eq("is_active", true)
         .order("id", { ascending: true });
 
-    if (error) {
-        throw error;
-    }
+    if (error) throw error;
 
+    // Keep all accounts so old transaction history remains visible
     partnerAccounts = data || [];
 
 }
 
 
 // ==========================================
-// SECTION 5: LOAD ACCOUNT TRANSACTIONS
+// SECTION 5: LOAD TRANSACTIONS
 // ==========================================
 
 async function loadAccountTransactions() {
@@ -104,9 +99,7 @@ async function loadAccountTransactions() {
         .order("created_at", { ascending: true })
         .order("id", { ascending: true });
 
-    if (error) {
-        throw error;
-    }
+    if (error) throw error;
 
     accountTransactions = data || [];
 
@@ -135,7 +128,7 @@ function initializeAccountFilters() {
         document.getElementById("resetTransactionFilter");
 
 
-    // Partner Filter
+    // Partner Selection
 
     if (partnerFilter) {
 
@@ -144,7 +137,7 @@ function initializeAccountFilters() {
         addSelectOption(
             partnerFilter,
             "",
-            "All Partners"
+            "Select Partner"
         );
 
         accountPartners.forEach(function (partner) {
@@ -159,7 +152,9 @@ function initializeAccountFilters() {
 
         partnerFilter.addEventListener("change", function () {
 
-            displayPartnerAccounts();
+            updateAccountFilter();
+
+            filterAccountTransactions();
 
         });
 
@@ -178,22 +173,6 @@ function initializeAccountFilters() {
             "All Accounts"
         );
 
-        partnerAccounts.forEach(function (account) {
-
-            const partner = getAccountPartner(account.partner_id);
-
-            const partnerName = partner
-                ? partner.full_name
-                : "Unknown Partner";
-
-            addSelectOption(
-                accountFilter,
-                account.id,
-                partnerName + " - " + account.account_name
-            );
-
-        });
-
         accountFilter.addEventListener(
             "change",
             filterAccountTransactions
@@ -202,7 +181,7 @@ function initializeAccountFilters() {
     }
 
 
-    // Search Filter
+    // Search
 
     if (searchInput) {
 
@@ -214,7 +193,7 @@ function initializeAccountFilters() {
     }
 
 
-    // Date Filter
+    // Date
 
     if (dateFilter) {
 
@@ -226,23 +205,17 @@ function initializeAccountFilters() {
     }
 
 
-    // Reset Filters
+    // Reset
 
     if (resetBtn) {
 
         resetBtn.addEventListener("click", function () {
 
-            if (searchInput) {
-                searchInput.value = "";
-            }
+            if (searchInput) searchInput.value = "";
 
-            if (accountFilter) {
-                accountFilter.value = "";
-            }
+            if (accountFilter) accountFilter.value = "";
 
-            if (dateFilter) {
-                dateFilter.value = "";
-            }
+            if (dateFilter) dateFilter.value = "";
 
             filterAccountTransactions();
 
@@ -254,7 +227,50 @@ function initializeAccountFilters() {
 
 
 // ==========================================
-// SECTION 7: SELECT OPTION HELPER
+// SECTION 7: UPDATE ACCOUNT FILTER
+// ==========================================
+
+function updateAccountFilter() {
+
+    const partnerId =
+        document.getElementById("partnerAccountFilter")?.value || "";
+
+    const accountFilter =
+        document.getElementById("transactionAccountFilter");
+
+    if (!accountFilter) return;
+
+    accountFilter.replaceChildren();
+
+    addSelectOption(
+        accountFilter,
+        "",
+        "All Accounts"
+    );
+
+    if (!partnerId) return;
+
+    const filteredAccounts = partnerAccounts.filter(function (account) {
+
+        return Number(account.partner_id) === Number(partnerId);
+
+    });
+
+    filteredAccounts.forEach(function (account) {
+
+        addSelectOption(
+            accountFilter,
+            account.id,
+            account.account_name
+        );
+
+    });
+
+}
+
+
+// ==========================================
+// SECTION 8: SELECT OPTION HELPER
 // ==========================================
 
 function addSelectOption(select, value, label) {
@@ -270,7 +286,7 @@ function addSelectOption(select, value, label) {
 
 
 // ==========================================
-// SECTION 8: GET PARTNER
+// SECTION 9: GET PARTNER
 // ==========================================
 
 function getAccountPartner(partnerId) {
@@ -285,7 +301,7 @@ function getAccountPartner(partnerId) {
 
 
 // ==========================================
-// SECTION 9: GET ACCOUNT
+// SECTION 10: GET ACCOUNT
 // ==========================================
 
 function getPartnerAccount(accountId) {
@@ -300,20 +316,16 @@ function getPartnerAccount(accountId) {
 
 
 // ==========================================
-// SECTION 10: TRANSACTION DIRECTION
+// SECTION 11: TRANSACTION DIRECTION
 // ==========================================
 
 function getTransactionDirection(transactionType) {
 
     const type = String(transactionType || "").toLowerCase();
 
-    if (type.includes("debit")) {
-        return "debit";
-    }
+    if (type.includes("debit")) return "debit";
 
-    if (type.includes("credit")) {
-        return "credit";
-    }
+    if (type.includes("credit")) return "credit";
 
     return "unknown";
 
@@ -321,238 +333,26 @@ function getTransactionDirection(transactionType) {
 
 
 // ==========================================
-// SECTION 11: CALCULATE ACCOUNT BALANCE
-// ==========================================
-
-function calculateAccountBalance(accountId) {
-
-    let balance = 0;
-
-    accountTransactions.forEach(function (transaction) {
-
-        if (Number(transaction.account_id) !== Number(accountId)) {
-            return;
-        }
-
-        const amount = Number(transaction.amount || 0);
-
-        const direction = getTransactionDirection(
-            transaction.transaction_type
-        );
-
-        if (direction === "credit") {
-
-            balance += amount;
-
-        } else if (direction === "debit") {
-
-            balance -= amount;
-
-        }
-
-    });
-
-    return balance;
-
-}
-
-
-// ==========================================
-// SECTION 12: DISPLAY PARTNER ACCOUNT CARDS
-// ==========================================
-
-function displayPartnerAccounts() {
-
-    const container =
-        document.getElementById("partnerAccountsContainer");
-
-    if (!container) {
-        return;
-    }
-
-    container.replaceChildren();
-
-    const partnerFilter =
-        document.getElementById("partnerAccountFilter")?.value || "";
-
-    const filteredAccounts = partnerAccounts.filter(function (account) {
-
-        return !partnerFilter ||
-            Number(account.partner_id) === Number(partnerFilter);
-
-    });
-
-    if (filteredAccounts.length === 0) {
-
-        container.innerHTML = `
-            <div class="col-12">
-                <div class="alert alert-info text-center">
-                    No Partner Accounts Found.
-                </div>
-            </div>
-        `;
-
-        return;
-    }
-
-
-    filteredAccounts.forEach(function (account) {
-
-        const partner = getAccountPartner(account.partner_id);
-
-        const partnerName = partner
-            ? partner.full_name
-            : "Unknown Partner";
-
-        const balance = calculateAccountBalance(account.id);
-
-        const accountName = escapeAccountHTML(
-            account.account_name || "Account"
-        );
-
-        const accountType = escapeAccountHTML(
-            account.account_type || "-"
-        );
-
-        const accountHolder = escapeAccountHTML(
-            account.account_holder || "-"
-        );
-
-        const businessName = escapeAccountHTML(
-            account.business_name || "-"
-        );
-
-        const credit = calculateAccountTotal(account.id, "credit");
-
-        const debit = calculateAccountTotal(account.id, "debit");
-
-        const balanceClass = balance < 0
-            ? "text-danger"
-            : "text-success";
-
-        const card = document.createElement("div");
-
-        card.className = "col-md-4 mb-4";
-
-        card.innerHTML = `
-
-            <div class="dash-card h-100">
-
-                <div class="dash-card-head">
-
-                    <h3>${accountName}</h3>
-
-                    <small>${escapeAccountHTML(partnerName)}</small>
-
-                </div>
-
-                <div class="dash-card-body height-auto">
-
-                    <p class="mb-1 text-muted">
-                        Account Type
-                    </p>
-
-                    <h6>${accountType}</h6>
-
-                    <p class="mb-1 text-muted">
-                        Account Holder
-                    </p>
-
-                    <h6>${accountHolder}</h6>
-
-                    <p class="mb-1 text-muted">
-                        Business
-                    </p>
-
-                    <h6>${businessName}</h6>
-
-                    <hr>
-
-                    <p class="mb-1 text-muted">
-                        Available Balance
-                    </p>
-
-                    <h3 class="${balanceClass}">
-                        ${formatAccountAmount(balance)}
-                    </h3>
-
-                    <div class="row mt-3">
-
-                        <div class="col-6">
-
-                            <small class="text-muted">
-                                Total Credit
-                            </small>
-
-                            <h6 class="text-success">
-                                ${formatAccountAmount(credit)}
-                            </h6>
-
-                        </div>
-
-                        <div class="col-6">
-
-                            <small class="text-muted">
-                                Total Debit
-                            </small>
-
-                            <h6 class="text-danger">
-                                ${formatAccountAmount(debit)}
-                            </h6>
-
-                        </div>
-
-                    </div>
-
-                </div>
-
-            </div>
-
-        `;
-
-        container.appendChild(card);
-
-    });
-
-}
-
-
-// ==========================================
-// SECTION 13: CALCULATE TOTAL CREDIT / DEBIT
-// ==========================================
-
-function calculateAccountTotal(accountId, directionType) {
-
-    let total = 0;
-
-    accountTransactions.forEach(function (transaction) {
-
-        if (Number(transaction.account_id) !== Number(accountId)) {
-            return;
-        }
-
-        const direction = getTransactionDirection(
-            transaction.transaction_type
-        );
-
-        if (direction === directionType) {
-
-            total += Number(transaction.amount || 0);
-
-        }
-
-    });
-
-    return total;
-
-}
-
-
-// ==========================================
-// SECTION 14: FILTER TRANSACTION HISTORY
+// SECTION 12: FILTER TRANSACTION HISTORY
 // ==========================================
 
 function filterAccountTransactions() {
+
+    const tableBody =
+        document.getElementById("partnerTransactionsBody");
+
+    const partnerId =
+        document.getElementById("partnerAccountFilter")?.value || "";
+
+    // Do not show transactions until a partner is selected
+
+    if (!partnerId) {
+
+        displayAccountTransactions([], "Please Select a Partner to View Account Transaction History.");
+
+        return;
+
+    }
 
     const searchValue = (
         document.getElementById("accountTransactionSearch")?.value || ""
@@ -568,13 +368,18 @@ function filterAccountTransactions() {
     const filteredTransactions = accountTransactions.filter(
         function (transaction) {
 
+            // Only selected partner's transactions
+            if (Number(transaction.partner_id) !== Number(partnerId)) {
+                return false;
+            }
+
             const account = getPartnerAccount(transaction.account_id);
 
             const partner = getAccountPartner(transaction.partner_id);
 
             const accountName = account
                 ? account.account_name
-                : "";
+                : "Unknown Account";
 
             const partnerName = partner
                 ? partner.full_name
@@ -615,17 +420,15 @@ function filterAccountTransactions() {
 
 
 // ==========================================
-// SECTION 15: DISPLAY TRANSACTION HISTORY
+// SECTION 13: DISPLAY TRANSACTION HISTORY
 // ==========================================
 
-function displayAccountTransactions(transactions) {
+function displayAccountTransactions(transactions, emptyMessage = "No Transactions Found.") {
 
     const tableBody =
         document.getElementById("partnerTransactionsBody");
 
-    if (!tableBody) {
-        return;
-    }
+    if (!tableBody) return;
 
     tableBody.replaceChildren();
 
@@ -636,8 +439,8 @@ function displayAccountTransactions(transactions) {
         const cell = document.createElement("td");
 
         cell.colSpan = 9;
-        cell.className = "text-center";
-        cell.textContent = "No Transactions Found.";
+        cell.className = "text-center py-4";
+        cell.textContent = emptyMessage;
 
         row.appendChild(cell);
 
@@ -648,7 +451,7 @@ function displayAccountTransactions(transactions) {
     }
 
 
-    // Calculate Running Balance in chronological order
+    // Calculate Running Balance for each account
 
     const runningBalances = {};
 
@@ -660,18 +463,14 @@ function displayAccountTransactions(transactions) {
                     String(b.transaction_date)
                 );
 
-            if (dateCompare !== 0) {
-                return dateCompare;
-            }
+            if (dateCompare !== 0) return dateCompare;
 
             const createdCompare =
                 String(a.created_at || "").localeCompare(
                     String(b.created_at || "")
                 );
 
-            if (createdCompare !== 0) {
-                return createdCompare;
-            }
+            if (createdCompare !== 0) return createdCompare;
 
             return Number(a.id) - Number(b.id);
 
@@ -709,7 +508,7 @@ function displayAccountTransactions(transactions) {
     });
 
 
-    // Display Latest Transactions First
+    // Latest Transactions First
 
     const latestTransactions = [...transactions].sort(
         function (a, b) {
@@ -719,9 +518,14 @@ function displayAccountTransactions(transactions) {
                     String(a.transaction_date)
                 );
 
-            if (dateCompare !== 0) {
-                return dateCompare;
-            }
+            if (dateCompare !== 0) return dateCompare;
+
+            const createdCompare =
+                String(b.created_at || "").localeCompare(
+                    String(a.created_at || "")
+                );
+
+            if (createdCompare !== 0) return createdCompare;
 
             return Number(b.id) - Number(a.id);
 
@@ -820,20 +624,16 @@ function displayAccountTransactions(transactions) {
 
 
 // ==========================================
-// SECTION 16: FORMAT DATE
+// SECTION 14: FORMAT DATE
 // ==========================================
 
 function formatAccountDate(date) {
 
-    if (!date) {
-        return "-";
-    }
+    if (!date) return "-";
 
     const parts = String(date).split("-");
 
-    if (parts.length !== 3) {
-        return date;
-    }
+    if (parts.length !== 3) return date;
 
     return parts[2] + "-" + parts[1] + "-" + parts[0];
 
@@ -841,7 +641,7 @@ function formatAccountDate(date) {
 
 
 // ==========================================
-// SECTION 17: FORMAT CURRENCY
+// SECTION 15: FORMAT CURRENCY
 // ==========================================
 
 function formatAccountAmount(amount) {
@@ -858,63 +658,29 @@ function formatAccountAmount(amount) {
 
 
 // ==========================================
-// SECTION 18: ESCAPE HTML
-// ==========================================
-
-function escapeAccountHTML(value) {
-
-    return String(value ?? "").replace(/[&<>"']/g, function (char) {
-
-        const entities = {
-
-            "&": "&amp;",
-            "<": "&lt;",
-            ">": "&gt;",
-            '"': "&quot;",
-            "'": "&#039;"
-
-        };
-
-        return entities[char];
-
-    });
-
-}
-
-
-// ==========================================
-// SECTION 19: ERROR DISPLAY
+// SECTION 16: ERROR DISPLAY
 // ==========================================
 
 function showAccountError(message) {
 
-    const container =
-        document.getElementById("partnerAccountsContainer");
-
     const tableBody =
         document.getElementById("partnerTransactionsBody");
 
-    if (container) {
-
-        container.innerHTML = `
-            <div class="col-12">
-                <div class="alert alert-danger text-center">
-                    ${escapeAccountHTML(message)}
-                </div>
-            </div>
-        `;
-
-    }
-
     if (tableBody) {
 
-        tableBody.innerHTML = `
-            <tr>
-                <td colspan="9" class="text-center text-danger">
-                    ${escapeAccountHTML(message)}
-                </td>
-            </tr>
-        `;
+        tableBody.replaceChildren();
+
+        const row = document.createElement("tr");
+
+        const cell = document.createElement("td");
+
+        cell.colSpan = 9;
+        cell.className = "text-center text-danger";
+        cell.textContent = message;
+
+        row.appendChild(cell);
+
+        tableBody.appendChild(row);
 
     }
 
@@ -922,5 +688,5 @@ function showAccountError(message) {
 
 
 // ==========================================
-// END PARTNER ACCOUNTS MODULE
+// END PARTNER ACCOUNT TRANSACTION HISTORY
 // ==========================================

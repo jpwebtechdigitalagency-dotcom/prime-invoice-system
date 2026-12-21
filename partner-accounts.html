@@ -17,7 +17,6 @@
         <header class="bg-dark text-white p-3">
             <div class="container">
                 <div class="main-header">
-
                     <div class="logo">
                         <h1>Partner Accounting</h1>
                     </div>
@@ -35,7 +34,6 @@
                     <div class="logout-btn">
                         <button id="logoutBtn" class="btn btn-danger">Logout</button>
                     </div>
-
                 </div>
             </div>
         </header>
@@ -66,23 +64,8 @@
                         <div class="row">
                             <div class="col-md-6">
                                 <select class="form-select" id="partnerAccountFilter">
-                                    <option value="">All Partners</option>
+                                    <option value="">Select Partner</option>
                                 </select>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- PARTNER ACCOUNTS -->
-                <div class="dash-card mb-4">
-                    <div class="dash-card-head">
-                        <h3>Personal Accounts</h3>
-                    </div>
-
-                    <div class="dash-card-body height-auto">
-                        <div class="row" id="partnerAccountsContainer">
-                            <div class="col-12 text-center py-4">
-                                Loading Partner Accounts...
                             </div>
                         </div>
                     </div>
@@ -95,10 +78,8 @@
                     </div>
 
                     <div class="dash-card-body height-auto">
-
                         <!-- SEARCH AND FILTER -->
                         <div class="row mb-4">
-
                             <div class="col-md-4 mb-2">
                                 <input
                                     type="search"
@@ -115,11 +96,7 @@
                             </div>
 
                             <div class="col-md-3 mb-2">
-                                <input
-                                    type="date"
-                                    class="form-control"
-                                    id="transactionDateFilter"
-                                />
+                                <input type="date" class="form-control" id="transactionDateFilter" />
                             </div>
 
                             <div class="col-md-1 mb-2">
@@ -132,13 +109,11 @@
                                     Reset
                                 </button>
                             </div>
-
                         </div>
 
                         <!-- TRANSACTION TABLE -->
                         <div class="table-responsive">
                             <table class="table table-bordered table-hover">
-
                                 <thead class="table-dark">
                                     <tr>
                                         <th>No.</th>
@@ -155,15 +130,11 @@
 
                                 <tbody id="partnerTransactionsBody">
                                     <tr>
-                                        <td colspan="9" class="text-center">
-                                            Loading Transaction Records...
-                                        </td>
+                                        <td colspan="9" class="text-center">Please Select a Partner.</td>
                                     </tr>
                                 </tbody>
-
                             </table>
                         </div>
-
                     </div>
                 </div>
             </div>
@@ -193,6 +164,5 @@
         <script src="js/guard.js"></script>
 
         <script src="js/partner-accounts.js"></script>
-
     </body>
 </html>

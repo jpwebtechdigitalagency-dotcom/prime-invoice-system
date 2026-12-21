@@ -1,383 +1,243 @@
-
 <!doctype html>
 <html lang="en">
+    <head>
+        <meta charset="UTF-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <title>Add Distribution | Prime Invoice System</title>
 
-    <title>Add Distribution | Prime Invoice System</title>
+        <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet" />
 
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet">
+        <link rel="stylesheet" href="css/style.css" />
+        <link rel="stylesheet" href="css/partner-accounting.css" />
+    </head>
 
-    <link rel="stylesheet" href="css/style.css">
-    <link rel="stylesheet" href="css/partner-accounting.css">
-</head>
+    <body>
+        <!-- HEADER -->
 
-<body>
+        <header class="bg-dark text-white p-3">
+            <div class="container">
+                <div class="main-header">
+                    <div class="logo">
+                        <h1>Partner Accounting</h1>
+                    </div>
 
-    <!-- HEADER -->
+                    <div class="main-menu">
+                        <ul>
+                            <li><a href="partner-accounting.html">Dashboard</a></li>
+                            <li><a href="partner-income.html">Income</a></li>
+                            <li><a href="partner-expenses.html">Expenses</a></li>
+                            <li><a href="partner-distribution.html">Distribution</a></li>
+                            <li><a href="partner-accounts.html">Partner Accounts</a></li>
+                        </ul>
+                    </div>
 
-    <header class="bg-dark text-white p-3">
+                    <div class="logout-btn">
+                        <button id="logoutBtn" class="btn btn-danger">Logout</button>
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <!-- PAGE CONTENT -->
+
         <div class="container">
-            <div class="main-header">
+            <div class="row">
+                <div class="col-md-12">
+                    <div class="page-header">
+                        <div class="page-title">
+                            <h2>New Profit Distribution</h2>
+                        </div>
 
-                <div class="logo">
-                    <h1>Partner Accounting</h1>
-                </div>
-
-                <div class="main-menu">
-                    <ul>
-                        <li><a href="partner-accounting.html">Dashboard</a></li>
-                        <li><a href="partner-income.html">Income</a></li>
-                        <li><a href="partner-expenses.html">Expenses</a></li>
-                        <li><a href="partner-distribution.html">Distribution</a></li>
-                        <li><a href="partner-accounts.html">Partner Accounts</a></li>
-                    </ul>
-                </div>
-
-                <div class="logout-btn">
-                    <button id="logoutBtn" class="btn btn-danger">Logout</button>
-                </div>
-
-            </div>
-        </div>
-    </header>
-
-
-    <!-- PAGE CONTENT -->
-
-    <div class="container">
-
-        <div class="row">
-
-            <div class="col-md-12">
-
-                <div class="page-header">
-
-                    <div class="page-title">
-                        <h2>New Profit Distribution</h2>
+                        <div class="back-btn">
+                            <a href="partner-distribution.html" class="btn btn-secondary"> Back </a>
+                        </div>
                     </div>
-
-                    <div class="back-btn">
-                        <a href="partner-distribution.html" class="btn btn-secondary">
-                            Back
-                        </a>
-                    </div>
-
                 </div>
-
             </div>
 
-        </div>
+            <!-- DISTRIBUTION FORM -->
 
+            <div class="row mt-4">
+                <div class="col-md-12">
+                    <div class="card mb-5 inv-card">
+                        <div class="card-header">
+                            <h5 class="mb-0">Distribution Details</h5>
+                        </div>
 
-        <!-- DISTRIBUTION FORM -->
+                        <div class="card-body">
+                            <form id="distributionForm">
+                                <!-- DATE -->
 
-        <div class="row mt-4">
+                                <div class="mb-3">
+                                    <label for="distributionDate" class="form-label"> Distribution Date </label>
 
-            <div class="col-md-12">
-
-                <div class="card mb-5 inv-card">
-
-                    <div class="card-header">
-                        <h5 class="mb-0">Distribution Details</h5>
-                    </div>
-
-
-                    <div class="card-body">
-
-                        <form id="distributionForm">
-
-                            <!-- DATE -->
-
-                            <div class="mb-3">
-
-                                <label for="distributionDate" class="form-label">
-                                    Distribution Date
-                                </label>
-
-                                <input
-                                    type="date"
-                                    id="distributionDate"
-                                    class="form-control"
-                                    required
-                                >
-
-                            </div>
-
-
-                            <!-- TOTAL AMOUNT -->
-
-                            <div class="mb-3">
-
-                                <label for="distributionAmount" class="form-label">
-                                    Total Distribution Amount (₹)
-                                </label>
-
-                                <input
-                                    type="number"
-                                    id="distributionAmount"
-                                    class="form-control"
-                                    placeholder="Enter Total Amount"
-                                    min="0.01"
-                                    step="0.01"
-                                    required
-                                >
-
-                                <small class="text-muted">
-                                    Enter the total amount you want to distribute manually.
-                                </small>
-
-                            </div>
-
-
-                            <!-- DISTRIBUTION SUMMARY -->
-
-                            <div class="card bg-light mb-4">
-
-                                <div class="card-body">
-
-                                    <h5 class="mb-3">
-                                        Distribution Summary
-                                    </h5>
-
-                                    <div class="row">
-
-                                        <div class="col-md-4 mb-3">
-
-                                            <div class="text-muted small">
-                                                Total Distribution
-                                            </div>
-
-                                            <h5 id="summaryTotalAmount">
-                                                ₹0.00
-                                            </h5>
-
-                                        </div>
-
-
-                                        <div class="col-md-4 mb-3">
-
-                                            <div class="text-muted small">
-                                                Total Reimbursement
-                                            </div>
-
-                                            <h5 class="text-warning" id="summaryReimbursement">
-                                                ₹0.00
-                                            </h5>
-
-                                        </div>
-
-
-                                        <div class="col-md-4 mb-3">
-
-                                            <div class="text-muted small">
-                                                Total Profit Share
-                                            </div>
-
-                                            <h5 class="text-success" id="summaryProfitShare">
-                                                ₹0.00
-                                            </h5>
-
-                                        </div>
-
-                                    </div>
-
-
-                                    <div class="alert alert-info mb-0">
-
-                                        <strong>Calculation Rule:</strong>
-
-                                        <ul class="mb-0 mt-2">
-
-                                            <li>
-                                                Personal Account expenses will be reimbursed first.
-                                            </li>
-
-                                            <li>
-                                                Reimbursement will follow FIFO (oldest expense first).
-                                            </li>
-
-                                            <li>
-                                                Partner Account expenses will not receive reimbursement.
-                                            </li>
-
-                                            <li>
-                                                Remaining amount will be divided equally among three partners.
-                                            </li>
-
-                                        </ul>
-
-                                    </div>
-
+                                    <input type="date" id="distributionDate" class="form-control" required />
                                 </div>
 
-                            </div>
+                                <!-- TOTAL AMOUNT -->
 
+                                <div class="mb-3">
+                                    <label for="distributionAmount" class="form-label">
+                                        Total Distribution Amount (₹)
+                                    </label>
 
-                            <!-- PARTNER DISTRIBUTION DETAILS -->
+                                    <input
+                                        type="number"
+                                        id="distributionAmount"
+                                        class="form-control"
+                                        placeholder="Enter Total Amount"
+                                        min="0.01"
+                                        step="0.01"
+                                        required
+                                    />
 
-                            <h5 class="mt-4 mb-3">
-                                Partner Distribution Details
-                            </h5>
+                                    <small class="text-muted">
+                                        Enter the total amount you want to distribute manually.
+                                    </small>
+                                </div>
 
+                                <!-- DISTRIBUTION SUMMARY -->
 
-                            <div class="table-responsive">
+                                <div class="card bg-light mb-4">
+                                    <div class="card-body">
+                                        <h5 class="mb-3">Distribution Summary</h5>
 
-                                <table class="table table-bordered align-middle">
+                                        <div class="row">
+                                            <div class="col-md-4 mb-3">
+                                                <div class="text-muted small">Total Distribution</div>
 
-                                    <thead class="table-light">
+                                                <h5 id="summaryTotalAmount">₹0.00</h5>
+                                            </div>
 
-                                        <tr>
+                                            <div class="col-md-4 mb-3">
+                                                <div class="text-muted small">Total Reimbursement</div>
 
-                                            <th>Partner</th>
+                                                <h5 class="text-warning" id="summaryReimbursement">₹0.00</h5>
+                                            </div>
 
-                                            <th>Personal Account</th>
+                                            <div class="col-md-4 mb-3">
+                                                <div class="text-muted small">Total Profit Share</div>
 
-                                            <th>Pending Reimbursement</th>
+                                                <h5 class="text-success" id="summaryProfitShare">₹0.00</h5>
+                                            </div>
+                                        </div>
 
-                                            <th>Reimbursement</th>
+                                        <div class="alert alert-info mb-0">
+                                            <strong>Calculation Rule:</strong>
 
-                                            <th>Profit Share (33.33%)</th>
+                                            <ul class="mb-0 mt-2">
+                                                <li>Personal Account expenses will be reimbursed first.</li>
 
-                                            <th>Total Allocation</th>
+                                                <li>Reimbursement will follow FIFO (oldest expense first).</li>
 
-                                        </tr>
+                                                <li>Partner Account expenses will not receive reimbursement.</li>
 
-                                    </thead>
+                                                <li>Remaining amount will be divided equally among three partners.</li>
+                                            </ul>
+                                        </div>
+                                    </div>
+                                </div>
 
+                                <!-- PARTNER DISTRIBUTION DETAILS -->
 
-                                    <tbody id="distributionPartnerRows">
+                                <h5 class="mt-4 mb-3">Partner Distribution Details</h5>
 
-                                        <tr>
+                                <div class="table-responsive">
+                                    <table class="table table-bordered align-middle">
+                                        <thead class="table-light">
+                                            <tr>
+                                                <th>Partner</th>
 
-                                            <td colspan="6" class="text-center">
-                                                Loading Partners...
-                                            </td>
+                                                <th>Personal Account</th>
 
-                                        </tr>
+                                                <th>Pending Reimbursement</th>
 
-                                    </tbody>
+                                                <th>Reimbursement</th>
 
+                                                <th>Profit Share (33.33%)</th>
 
-                                    <tfoot class="table-light">
+                                                <th>Total Allocation</th>
+                                            </tr>
+                                        </thead>
 
-                                        <tr>
+                                        <tbody id="distributionPartnerRows">
+                                            <tr>
+                                                <td colspan="6" class="text-center">Loading Partners...</td>
+                                            </tr>
+                                        </tbody>
 
-                                            <th colspan="3" class="text-end">
-                                                Total
-                                            </th>
+                                        <tfoot class="table-light">
+                                            <tr>
+                                                <th colspan="3" class="text-end">Total</th>
 
-                                            <th id="totalReimbursementCell">
-                                                ₹0.00
-                                            </th>
+                                                <th id="totalReimbursementCell">₹0.00</th>
 
-                                            <th id="totalProfitShareCell">
-                                                ₹0.00
-                                            </th>
+                                                <th id="totalProfitShareCell">₹0.00</th>
 
-                                            <th id="totalAllocationCell">
-                                                ₹0.00
-                                            </th>
+                                                <th id="totalAllocationCell">₹0.00</th>
+                                            </tr>
+                                        </tfoot>
+                                    </table>
+                                </div>
 
-                                        </tr>
+                                <!-- NOTES -->
 
-                                    </tfoot>
+                                <div class="mb-3">
+                                    <label for="distributionNotes" class="form-label"> Notes </label>
 
-                                </table>
+                                    <textarea
+                                        id="distributionNotes"
+                                        class="form-control"
+                                        rows="3"
+                                        placeholder="Enter Notes (Optional)"
+                                    ></textarea>
+                                </div>
 
-                            </div>
+                                <!-- BUTTONS -->
 
+                                <div class="d-flex gap-2">
+                                    <button type="submit" id="saveDistributionBtn" class="btn btn-success">
+                                        Save Distribution
+                                    </button>
 
-                            <!-- NOTES -->
-
-                            <div class="mb-3">
-
-                                <label for="distributionNotes" class="form-label">
-                                    Notes
-                                </label>
-
-                                <textarea
-                                    id="distributionNotes"
-                                    class="form-control"
-                                    rows="3"
-                                    placeholder="Enter Notes (Optional)"
-                                ></textarea>
-
-                            </div>
-
-
-                            <!-- BUTTONS -->
-
-                            <div class="d-flex gap-2">
-
-                                <button
-                                    type="submit"
-                                    id="saveDistributionBtn"
-                                    class="btn btn-success"
-                                >
-                                    Save Distribution
-                                </button>
-
-
-                                <a
-                                    href="partner-distribution.html"
-                                    class="btn btn-secondary"
-                                >
-                                    Cancel
-                                </a>
-
-                            </div>
-
-                        </form>
-
+                                    <a href="partner-distribution.html" class="btn btn-secondary"> Cancel </a>
+                                </div>
+                            </form>
+                        </div>
                     </div>
-
                 </div>
-
             </div>
-
         </div>
 
-    </div>
+        <!-- FOOTER -->
 
+        <footer class="text-center">
+            <p>
+                © 2026 Prime Invoice System. All Rights Reserved.
 
-    <!-- FOOTER -->
+                <br />
 
-    <footer class="text-center">
+                Developed by
 
-        <p>
+                <a
+                    href="https://jayeshpatelwebexpert.github.io/jayesh_web_expert/"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                >
+                    Jayeshchandra Patel
+                </a>
+            </p>
+        </footer>
 
-            © 2026 Prime Invoice System. All Rights Reserved.
+        <!-- SCRIPTS -->
 
-            <br>
+        <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
-            Developed by
+        <script src="js/config.js"></script>
 
-            <a
-                href="https://jayeshpatelwebexpert.github.io/jayesh_web_expert/"
-                target="_blank"
-                rel="noopener noreferrer"
-            >
-                Jayeshchandra Patel
-            </a>
+        <script src="js/guard.js"></script>
 
-        </p>
-
-    </footer>
-
-
-    <!-- SCRIPTS -->
-
-    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-
-    <script src="js/config.js"></script>
-
-    <script src="js/guard.js"></script>
-
-    <script src="js/partner-distribution.js"></script>
-
-</body>
-
+        <script src="js/partner-distribution.js"></script>
+    </body>
 </html>
