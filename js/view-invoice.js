@@ -1267,17 +1267,11 @@ async function sendInvoiceEmail() {
 
     try {
 
-        // Generate Existing Invoice PDF
-
         const doc = generateInvoicePDF();
 
         const pdfBlob = doc.output("blob");
 
-        // Convert PDF To Base64
-
         const pdfBase64 = await convertPDFToBase64(pdfBlob);
-
-        // Send Email Using Supabase Edge Function
 
         const { data, error } = await supabaseClient.functions.invoke(
             "send-invoice-email",
@@ -1590,9 +1584,8 @@ async function initializeViewInvoicePage() {
 
     }
 
-    // Create Send Email Button
-
-    createSendEmailButton();
+    // Email Button Temporarily Hidden
+    // createSendEmailButton();
 
     const paymentForm = document.getElementById("paymentForm");
 
