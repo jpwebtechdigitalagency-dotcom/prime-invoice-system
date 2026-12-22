@@ -1189,6 +1189,200 @@ function getInvoiceFileName() {
 
 
 // ==========================================
+// CONVERT PDF BLOB TO BASE64
+// ==========================================
+
+function convertPDFToBase64(blob) {
+
+    return new Promise(function(resolve, reject) {
+
+        const reader = new FileReader();
+
+        reader.onload = function() {
+
+            resolve(reader.result);
+
+        };
+
+        reader.onerror = function() {
+
+            reject(new Error("Unable to Read PDF File."));
+
+        };
+
+        reader.readAsDataURL(blob);
+
+    });
+
+}
+
+
+// ==========================================
+// SEND INVOICE EMAIL
+// ==========================================
+
+async function sendInvoiceEmail() {
+
+    const hasAccess = await window.pageAccessPromise;
+
+    if (!hasAccess) return;
+
+    const sendButton = document.getElementById("sendInvoiceEmailBtn");
+
+    if (!sendButton) return;
+
+    if (!currentInvoice) {
+
+        showMessage("Invoice Details Not Loaded.", "error");
+
+        return;
+
+    }
+
+    const customer = currentInvoice.customers || {};
+
+    const customerEmail = String(customer.email || "").trim();
+
+    if (!customerEmail) {
+
+        showMessage("Customer Email Address Not Available.", "error");
+
+        return;
+
+    }
+
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(customerEmail)) {
+
+        showMessage("Customer Email Address Is Invalid.", "error");
+
+        return;
+
+    }
+
+    const originalText = sendButton.textContent;
+
+    sendButton.disabled = true;
+
+    sendButton.textContent = "Sending Email...";
+
+    try {
+
+        // Generate Existing Invoice PDF
+
+        const doc = generateInvoicePDF();
+
+        const pdfBlob = doc.output("blob");
+
+        // Convert PDF To Base64
+
+        const pdfBase64 = await convertPDFToBase64(pdfBlob);
+
+        // Send Email Using Supabase Edge Function
+
+        const { data, error } = await supabaseClient.functions.invoke(
+            "send-invoice-email",
+            {
+                body: {
+                    to: customerEmail,
+                    invoiceNumber: currentInvoice.invoice_number || "Invoice",
+                    pdfBase64: pdfBase64,
+                    fileName: getInvoiceFileName()
+                }
+            }
+        );
+
+        if (error) {
+
+            console.error("Invoice Email Function Error:", error);
+
+            throw new Error(
+                error.message || "Unable to Connect To Email Service."
+            );
+
+        }
+
+        if (!data || data.success !== true) {
+
+            throw new Error(
+                data?.message || "Invoice Email Sending Failed."
+            );
+
+        }
+
+        showMessage(
+            "Invoice Email Sent Successfully To " + customerEmail + "!"
+        );
+
+    }
+
+    catch (error) {
+
+        console.error("Send Invoice Email Error:", error);
+
+        showMessage(
+            error.message || "Unable To Send Invoice Email.",
+            "error"
+        );
+
+    }
+
+    finally {
+
+        sendButton.disabled = false;
+
+        sendButton.textContent = originalText;
+
+    }
+
+}
+
+
+// ==========================================
+// CREATE SEND EMAIL BUTTON
+// ==========================================
+
+function createSendEmailButton() {
+
+    const existingButton = document.getElementById("sendInvoiceEmailBtn");
+
+    if (existingButton) return existingButton;
+
+    const shareButton = document.getElementById("sharePdfBtn");
+
+    const downloadButton = document.getElementById("downloadPdfBtn");
+
+    const referenceButton = shareButton || downloadButton;
+
+    if (!referenceButton || !referenceButton.parentElement) {
+
+        console.error("PDF Button Container Not Found.");
+
+        return null;
+
+    }
+
+    const sendButton = document.createElement("button");
+
+    sendButton.type = "button";
+
+    sendButton.id = "sendInvoiceEmailBtn";
+
+    sendButton.className = referenceButton.className || "btn btn-primary";
+
+    sendButton.textContent = "Send Email";
+
+    sendButton.style.marginLeft = "8px";
+
+    sendButton.addEventListener("click", sendInvoiceEmail);
+
+    referenceButton.insertAdjacentElement("afterend", sendButton);
+
+    return sendButton;
+
+}
+
+
+// ==========================================
 // DOWNLOAD INVOICE PDF
 // ==========================================
 
@@ -1395,6 +1589,10 @@ async function initializeViewInvoicePage() {
         });
 
     }
+
+    // Create Send Email Button
+
+    createSendEmailButton();
 
     const paymentForm = document.getElementById("paymentForm");
 
